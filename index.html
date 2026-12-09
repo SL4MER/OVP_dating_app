@@ -1,97 +1,207 @@
-<!doctype html>
-<html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>coder-app-name</title>
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-    />
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DatingApp - Проект сайта знакомств</title>
     <style>
-      /* 内联样式确保主题色立即生效，避免闪烁 */
-      html,
-      body {
-        margin: 0;
-        padding: 0;
-        width: 100%;
-        height: 100%;
-      }
-      html.light,
-      html.light body {
-        background-color: #ffffff !important;
-        color: #000000;
-      }
-      html.dark,
-      html.dark body {
-        background-color: #1a1a1a !important;
-        color: #ffffff;
-      }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 50px;
+            max-width: 800px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtitle { color: #718096; margin-bottom: 30px; font-size: 1.1rem; }
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .tech-badge {
+            background: #edf2f7;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #4a5568;
+        }
+        .section { margin: 25px 0; }
+        .section h2 { font-size: 1.3rem; margin-bottom: 12px; color: #2d3748; }
+        .section ul { padding-left: 20px; }
+        .section li { margin: 8px 0; color: #4a5568; line-height: 1.6; }
+        .code-block {
+            background: #1a202c;
+            color: #68d391;
+            padding: 15px 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        .credentials {
+            background: #f0fff4;
+            border: 2px solid #68d391;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin: 15px 0;
+        }
+        .credentials strong { color: #276749; }
+        .steps { counter-reset: step; }
+        .steps li { counter-increment: step; list-style: none; position: relative; padding-left: 35px; }
+        .steps li::before {
+            content: counter(step);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 25px;
+            height: 25px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+        .feature-card {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        .feature-card h4 { color: #2d3748; margin-bottom: 5px; }
+        .feature-card p { color: #718096; font-size: 0.85rem; }
     </style>
-    <script>
-      // 在 React 加载前立即设置主题，避免闪烁
-      (function () {
-        const isInIframe = window.self !== window.top;
+</head>
+<body>
+    <div class="container">
+        <h1>💕 DatingApp</h1>
+        <p class="subtitle">Сайт знакомств на Spring Boot 3 + PostgreSQL + JWT</p>
 
-        function applyThemeToDOM(theme) {
-          document.documentElement.classList.remove("light", "dark");
-          document.documentElement.classList.add(theme);
-          document.documentElement.setAttribute("data-theme", theme);
-        }
+        <div class="tech-stack">
+            <span class="tech-badge">Java 17</span>
+            <span class="tech-badge">Spring Boot 3.2</span>
+            <span class="tech-badge">PostgreSQL</span>
+            <span class="tech-badge">JWT</span>
+            <span class="tech-badge">Gradle</span>
+            <span class="tech-badge">Spring Security</span>
+            <span class="tech-badge">Spring Data JPA</span>
+            <span class="tech-badge">Tomcat (embedded)</span>
+        </div>
 
-        if (isInIframe) {
-          // 监听父窗口主动推送的主题消息
-          window.addEventListener("message", function (event) {
-            if (event.data && typeof event.data.theme === "string") {
-              const theme = event.data.theme;
-              if (theme === "light" || theme === "dark") {
-                applyThemeToDOM(theme);
-              }
-            }
-          });
-        } else {
-          // 非 iframe 环境，使用默认 light 主题
-          applyThemeToDOM("light");
-        }
-      })();
-    </script>
-      <script>
-      (function () {
-        if (window.self === window.top) return;
-        var reported = {};
-        window.addEventListener("error", function (event) {
-          // 资源加载失败的 error 事件没有 message，此处仅上报 JS 运行时错误
-          if (!event || !event.message) return;
-          var key =
-            event.message + "|" + (event.filename || "") + "|" + (event.lineno || 0);
-          if (reported[key]) return; // 相同错误只上报一次，避免渲染循环刷屏
-          reported[key] = true;
-          try {
-            window.parent.postMessage(
-              {
-                type: "sandbox-runtime-error",
-                payload: {
-                  message: String(event.message).slice(0, 500),
-                  filename: event.filename || "",
-                  lineno: event.lineno || 0,
-                  colno: event.colno || 0,
-                  stack:
-                    event.error && event.error.stack
-                      ? String(event.error.stack).slice(0, 2000)
-                      : ""
-                }
-              },
-              "*"
-            );
-          } catch (e) {
-            /* 上报失败不影响页面运行 */
-          }
-        });
-      })();
-    </script>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+        <div class="section">
+            <h2>🚀 Как запустить проект</h2>
+            <ol class="steps">
+                <li>Откройте IntelliJ IDEA Ultimate</li>
+                <li>File → Open → выберите папку <code>dating-app/</code></li>
+                <li>Дождитесь загрузки Gradle-зависимостей</li>
+                <li>Создайте базу данных PostgreSQL: <code>CREATE DATABASE dating_app;</code></li>
+                <li>Проверьте настройки в <code>application.yml</code> (логин/пароль БД)</li>
+                <li>Запустите <code>DatingApplication.java</code> (или через встроенный Tomcat)</li>
+                <li>Откройте <code>http://localhost:8080</code></li>
+            </ol>
+        </div>
+
+        <div class="credentials">
+            <strong>🔑 Учётные данные администратора:</strong><br>
+            Логин: <code>admin</code> | Пароль: <code>admin123</code>
+        </div>
+
+        <div class="section">
+            <h2>✨ Функционал</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h4>👤 Аутентификация</h4>
+                    <p>JWT-токены, регистрация, вход</p>
+                </div>
+                <div class="feature-card">
+                    <h4>📊 Счётчик посещений</h4>
+                    <p>Подсчёт входов на сайт</p>
+                </div>
+                <div class="feature-card">
+                    <h4>💼 Личный кабинет</h4>
+                    <p>Профиль, аватар, файлы</p>
+                </div>
+                <div class="feature-card">
+                    <h4>🛡️ Роли</h4>
+                    <p>Admin, Moderator, User</p>
+                </div>
+                <div class="feature-card">
+                    <h4>📰 Новости</h4>
+                    <p>Создание, редактирование</p>
+                </div>
+                <div class="feature-card">
+                    <h4>❤️ Анкеты</h4>
+                    <p>Лента профилей пользователей</p>
+                </div>
+                <div class="feature-card">
+                    <h4>📁 Файлы</h4>
+                    <p>Загрузка и управление</p>
+                </div>
+                <div class="feature-card">
+                    <h4>⚙️ Админ-панель</h4>
+                    <p>Управление пользователями</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📁 Структура проекта</h2>
+            <div class="code-block">
+dating-app/<br>
+├── build.gradle<br>
+├── src/main/java/com/dating/<br>
+│   ├── controller/ (REST API)<br>
+│   ├── service/ (бизнес-логика)<br>
+│   ├── entity/ (JPA сущности)<br>
+│   ├── repository/ (Spring Data)<br>
+│   ├── security/ (JWT + Spring Security)<br>
+│   ├── dto/ (объекты передачи данных)<br>
+│   └── config/ (конфигурация)<br>
+└── src/main/resources/static/ (frontend)
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🔗 API Endpoints</h2>
+            <ul>
+                <li><code>POST /api/auth/register</code> — Регистрация</li>
+                <li><code>POST /api/auth/login</code> — Вход (JWT)</li>
+                <li><code>GET /api/public/profiles</code> — Все анкеты</li>
+                <li><code>GET/PUT /api/user/profile</code> — Кабинет пользователя</li>
+                <li><code>POST /api/user/files</code> — Загрузка файлов</li>
+                <li><code>GET/POST/PUT/DELETE /api/news</code> — Новости</li>
+                <li><code>GET/PUT/DELETE /api/admin/users</code> — Админ-панель</li>
+            </ul>
+        </div>
+    </div>
+</body>
 </html>
