@@ -28,6 +28,11 @@ spring:
   thymeleaf:
     cache: false
 
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+
 app:
   jwt:
     secret: mySecretKeyForJWTTokenGenerationThatIsLongEnoughForHS256Algorithm2024DatingApp

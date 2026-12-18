@@ -1,15 +1,27 @@
 # DatingApp - Сайт знакомств
 
 ## Описание
-Веб-приложение для сайта знакомств, реализованное на Spring Boot 3 с использованием JWT-аутентификации, PostgreSQL и Gradle.
+Веб-приложение для сайта знакомств, реализованное на **Spring Boot 4.2.0** с использованием JWT-аутентификации, PostgreSQL и Gradle.
 
 ## Технологии
-- **Backend:** Java 17, Spring Boot 3.2.5
+- **Backend:** Java 17+, Spring Boot 4.2.0
+- **Framework:** Spring Framework 7.1.0
+- **Security:** Spring Security 7.2.0
 - **База данных:** PostgreSQL
-- **Сборка:** Gradle
+- **ORM:** Hibernate 7.x (Jakarta EE 11)
+- **Сборка:** Gradle 8.12
 - **Аутентификация:** JWT (JSON Web Tokens)
-- **Сервер:** Встроенный Tomcat (Spring Boot)
+- **Сервер:** Встроенный Tomcat 11 (Servlet 6.1)
 - **Frontend:** HTML5, CSS3, JavaScript (SPA)
+
+## Особенности Spring Boot 4.2.0
+- Новая модульная структура стартеров (`spring-boot-starter-webmvc` вместо `spring-boot-starter-web`)
+- Jakarta EE 11 (Servlet 6.1)
+- Spring Framework 7.1.0
+- Spring Security 7.2.0 с улучшенным API
+- Hibernate 7.x с оптимизациями
+- Jackson 3.x для JSON-сериализации
+- Улучшенная поддержка виртуальных потоков (Virtual Threads)
 
 ## Функционал
 
@@ -40,13 +52,22 @@
 
 ## Настройка и запуск
 
-### 1. Установка PostgreSQL
+### 1. Требования
+- Java 17 или выше (рекомендуется Java 21 LTS)
+- PostgreSQL 12+
+- Gradle 8.12+ (или используйте Gradle Wrapper)
+
+### 2. Установка PostgreSQL
 ```bash
 # Создать базу данных
 createdb dating_app
+
+# Или через psql
+psql -U postgres
+CREATE DATABASE dating_app;
 ```
 
-### 2. Настройка подключения к БД
+### 3. Настройка подключения к БД
 Отредактируйте файл `src/main/resources/application.yml`:
 ```yaml
 spring:
@@ -56,13 +77,13 @@ spring:
     password: postgres
 ```
 
-### 3. Запуск через IntelliJ IDEA Ultimate
+### 4. Запуск через IntelliJ IDEA Ultimate
 1. Откройте проект в IntelliJ IDEA Ultimate
 2. Дождитесь загрузки Gradle-зависимостей
 3. Запустите `DatingApplication.java` (правый клик → Run)
 4. Приложение запустится на `http://localhost:8080`
 
-### 4. Запуск через Gradle Wrapper
+### 5. Запуск через Gradle Wrapper
 ```bash
 # Linux/Mac
 ./gradlew bootRun
@@ -71,7 +92,7 @@ spring:
 gradlew.bat bootRun
 ```
 
-### 5. Запуск через Gradle (если установлен глобально)
+### 6. Запуск через Gradle (если установлен глобально)
 ```bash
 gradle bootRun
 ```
@@ -119,6 +140,9 @@ gradle bootRun
 dating-app/
 ├── build.gradle
 ├── settings.gradle
+├── gradle/
+│   └── wrapper/
+│       └── gradle-wrapper.properties
 └── src/
     └── main/
         ├── java/com/dating/
@@ -176,3 +200,39 @@ dating-app/
 - Stateless сессии (без HTTP-сессий)
 - CORS настроен для localhost
 - Валидация входных данных
+- Spring Security 7.2 с современным API
+
+## Миграция с Spring Boot 3.x
+Если вы мигрируете с Spring Boot 3.x, обратите внимание на следующие изменения:
+
+1. **Новая структура стартеров:**
+   - `spring-boot-starter-web` → `spring-boot-starter-webmvc`
+   - Добавлен `spring-boot-starter-jackson`
+
+2. **Jakarta EE 11:**
+   - Убедитесь, что все зависимости используют `jakarta.*` namespace
+
+3. **Hibernate 7:**
+   - Проверьте совместимость ваших entity-классов
+   - Некоторые устаревшие аннотации удалены
+
+4. **Spring Security 7.2:**
+   - Lambda DSL стал стандартом
+   - Улучшена поддержка method security
+
+5. **Gradle 8.12:**
+   - Требуется для сборки проекта
+   - Используйте Gradle Wrapper
+
+## Производительность
+Spring Boot 4.2.0 включает множество оптимизаций:
+- Улучшенная поддержка виртуальных потоков (Virtual Threads)
+- Оптимизированный запуск приложения
+- Улучшенная работа с базой данных
+- Эффективная сериализация JSON
+
+## Дополнительные ресурсы
+- [Spring Boot 4.2 Release Notes](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.2-Release-Notes)
+- [Spring Boot 4.0 Migration Guide](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide)
+- [Spring Framework 7.1 Documentation](https://docs.spring.io/spring-framework/docs/7.1.x/reference/html/)
+- [Spring Security 7.2 Reference](https://docs.spring.io/spring-security/reference/7.2/)

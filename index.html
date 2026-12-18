@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DatingApp - Проект сайта знакомств</title>
+    <title>DatingApp - Проект сайта знакомств | Spring Boot 4.2.0</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -19,7 +19,7 @@
             background: white;
             border-radius: 20px;
             padding: 50px;
-            max-width: 800px;
+            max-width: 850px;
             width: 90%;
             box-shadow: 0 20px 60px rgba(0,0,0,0.3);
         }
@@ -29,6 +29,17 @@
             background: linear-gradient(135deg, #667eea, #764ba2);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+        }
+        .version-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 10px;
+            vertical-align: middle;
         }
         .subtitle { color: #718096; margin-bottom: 30px; font-size: 1.1rem; }
         .tech-stack {
@@ -44,6 +55,10 @@
             font-size: 0.85rem;
             font-weight: 500;
             color: #4a5568;
+        }
+        .tech-badge.new {
+            background: #c6f6d5;
+            color: #276749;
         }
         .section { margin: 25px 0; }
         .section h2 { font-size: 1.3rem; margin-bottom: 12px; color: #2d3748; }
@@ -99,33 +114,59 @@
         }
         .feature-card h4 { color: #2d3748; margin-bottom: 5px; }
         .feature-card p { color: #718096; font-size: 0.85rem; }
+        .changes-list {
+            background: #fffff0;
+            border: 1px solid #ecc94b;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin: 15px 0;
+        }
+        .changes-list h3 { color: #744210; margin-bottom: 10px; }
+        .changes-list ul { padding-left: 20px; }
+        .changes-list li { margin: 5px 0; color: #744210; font-size: 0.9rem; }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>💕 DatingApp</h1>
-        <p class="subtitle">Сайт знакомств на Spring Boot 3 + PostgreSQL + JWT</p>
+        <h1>💕 DatingApp <span class="version-badge">Spring Boot 4.2.0</span></h1>
+        <p class="subtitle">Сайт знакомств на Spring Boot 4.2.0 + Spring Framework 7.1 + PostgreSQL + JWT</p>
 
         <div class="tech-stack">
-            <span class="tech-badge">Java 17</span>
-            <span class="tech-badge">Spring Boot 3.2</span>
+            <span class="tech-badge">Java 17+</span>
+            <span class="tech-badge new">Spring Boot 4.2.0</span>
+            <span class="tech-badge new">Spring Framework 7.1.0</span>
+            <span class="tech-badge new">Spring Security 7.2.0</span>
+            <span class="tech-badge new">Jakarta EE 11</span>
             <span class="tech-badge">PostgreSQL</span>
             <span class="tech-badge">JWT</span>
-            <span class="tech-badge">Gradle</span>
-            <span class="tech-badge">Spring Security</span>
-            <span class="tech-badge">Spring Data JPA</span>
-            <span class="tech-badge">Tomcat (embedded)</span>
+            <span class="tech-badge">Gradle 8.12</span>
+            <span class="tech-badge">Hibernate 7.x</span>
+            <span class="tech-badge">Tomcat 11</span>
+        </div>
+
+        <div class="changes-list">
+            <h3>🔄 Ключевые изменения Spring Boot 4.2.0</h3>
+            <ul>
+                <li><strong>Новая модульная структура стартеров:</strong> <code>spring-boot-starter-webmvc</code> вместо <code>spring-boot-starter-web</code></li>
+                <li><strong>Jakarta EE 11:</strong> Servlet 6.1, полный переход на <code>jakarta.*</code> namespace</li>
+                <li><strong>Spring Framework 7.1:</strong> улучшения производительности, Virtual Threads</li>
+                <li><strong>Spring Security 7.2:</strong> обновлённый API безопасности</li>
+                <li><strong>Hibernate 7:</strong> оптимизации ORM, удаление устаревших API</li>
+                <li><strong>Tomcat 11:</strong> встроенный сервер с поддержкой Servlet 6.1</li>
+                <li><strong>Удалён Undertow:</strong> поддержка прекращена из-за несовместимости с Servlet 6.1</li>
+            </ul>
         </div>
 
         <div class="section">
             <h2>🚀 Как запустить проект</h2>
             <ol class="steps">
+                <li>Установите Java 17+ (рекомендуется Java 21 LTS)</li>
                 <li>Откройте IntelliJ IDEA Ultimate</li>
                 <li>File → Open → выберите папку <code>dating-app/</code></li>
-                <li>Дождитесь загрузки Gradle-зависимостей</li>
+                <li>Дождитесь загрузки Gradle 8.12 и зависимостей</li>
                 <li>Создайте базу данных PostgreSQL: <code>CREATE DATABASE dating_app;</code></li>
                 <li>Проверьте настройки в <code>application.yml</code> (логин/пароль БД)</li>
-                <li>Запустите <code>DatingApplication.java</code> (или через встроенный Tomcat)</li>
+                <li>Запустите <code>DatingApplication.java</code> (или через встроенный Tomcat 11)</li>
                 <li>Откройте <code>http://localhost:8080</code></li>
             </ol>
         </div>
@@ -151,12 +192,12 @@
                     <p>Профиль, аватар, файлы</p>
                 </div>
                 <div class="feature-card">
-                    <h4>🛡️ Роли</h4>
+                    <h4>🛡️ Роли (3 уровня)</h4>
                     <p>Admin, Moderator, User</p>
                 </div>
                 <div class="feature-card">
                     <h4>📰 Новости</h4>
-                    <p>Создание, редактирование</p>
+                    <p>CRUD для модераторов</p>
                 </div>
                 <div class="feature-card">
                     <h4>❤️ Анкеты</h4>
@@ -168,25 +209,26 @@
                 </div>
                 <div class="feature-card">
                     <h4>⚙️ Админ-панель</h4>
-                    <p>Управление пользователями</p>
+                    <p>Управление пользователями и ролями</p>
                 </div>
             </div>
         </div>
 
         <div class="section">
-            <h2>📁 Структура проекта</h2>
+            <h2>📦 Зависимости проекта (build.gradle)</h2>
             <div class="code-block">
-dating-app/<br>
-├── build.gradle<br>
-├── src/main/java/com/dating/<br>
-│   ├── controller/ (REST API)<br>
-│   ├── service/ (бизнес-логика)<br>
-│   ├── entity/ (JPA сущности)<br>
-│   ├── repository/ (Spring Data)<br>
-│   ├── security/ (JWT + Spring Security)<br>
-│   ├── dto/ (объекты передачи данных)<br>
-│   └── config/ (конфигурация)<br>
-└── src/main/resources/static/ (frontend)
+plugins {<br>
+&nbsp;&nbsp;id 'org.springframework.boot' version '<strong>4.2.0</strong>'<br>
+&nbsp;&nbsp;id 'io.spring.dependency-management' version '1.1.7'<br>
+}<br><br>
+dependencies {<br>
+&nbsp;&nbsp;implementation 'spring-boot-starter-<strong>webmvc</strong>'<br>
+&nbsp;&nbsp;implementation 'spring-boot-starter-data-jpa'<br>
+&nbsp;&nbsp;implementation 'spring-boot-starter-security'<br>
+&nbsp;&nbsp;implementation 'spring-boot-starter-validation'<br>
+&nbsp;&nbsp;implementation 'spring-boot-starter-jackson'<br>
+&nbsp;&nbsp;runtimeOnly 'org.postgresql:postgresql'<br>
+}
             </div>
         </div>
 

@@ -19,21 +19,33 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(unique = true, nullable = false)
+    @Column(unique = true, nullable = false, length = 50)
     private String username;
 
     @Column(nullable = false)
     private String password;
 
-    @Column(unique = true, nullable = false)
+    @Column(unique = true, nullable = false, length = 100)
     private String email;
 
+    @Column(length = 100)
     private String firstName;
+
+    @Column(length = 100)
     private String lastName;
+
     private Integer age;
+
+    @Column(length = 20)
     private String gender;
+
+    @Column(length = 100)
     private String city;
+
+    @Column(columnDefinition = "TEXT")
     private String aboutMe;
+
+    @Column(length = 500)
     private String avatarPath;
 
     @Column(nullable = false)
