@@ -4,7 +4,16 @@ import com.dating.entity.FileEntity;
 
 import java.time.LocalDateTime;
 
-/** Public representation of an uploaded file (no owner details). */
+/**
+ * Публичное представление загруженного файла (без сведений о владельце).
+ *
+ * @param id         идентификатор файла
+ * @param fileName   исходное имя файла
+ * @param filePath   URL-путь, по которому файл доступен (начинается с {@code /uploads/})
+ * @param fileType   MIME-тип файла
+ * @param fileSize   размер файла в байтах
+ * @param uploadedAt время загрузки
+ */
 public record FileDto(
         Long id,
         String fileName,
@@ -13,6 +22,12 @@ public record FileDto(
         Long fileSize,
         LocalDateTime uploadedAt) {
 
+    /**
+     * Создаёт DTO по сущности загруженного файла.
+     *
+     * @param file сущность файла
+     * @return описание файла без сведений о владельце
+     */
     public static FileDto from(FileEntity file) {
         return new FileDto(
                 file.getId(),

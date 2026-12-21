@@ -1,5 +1,9 @@
 package com.dating.dto;
 
-/** Response of the avatar / news image upload endpoints: {@code {"path": "/uploads/..."}}. */
+/**
+ * Ответ эндпоинтов загрузки аватара и картинки новости: {@code {"path": "/uploads/..."}}.
+ *
+ * @param path URL-путь к сохранённому файлу
+ */
 public record UploadResponse(String path) {
 }

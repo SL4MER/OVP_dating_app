@@ -9,6 +9,10 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 import java.util.Set;
 
+/**
+ * Полное представление пользователя для него самого и для администратора
+ * (включает логин, email, статистику посещений и роли).
+ */
 @Data
 @Builder
 @NoArgsConstructor
@@ -29,6 +33,12 @@ public class UserDto {
     private LocalDateTime createdAt;
     private Set<String> roles;
 
+    /**
+     * Создаёт DTO по сущности пользователя.
+     *
+     * @param user сущность пользователя
+     * @return данные пользователя вместе с названиями его ролей
+     */
     public static UserDto from(User user) {
         return UserDto.builder()
                 .id(user.getId())

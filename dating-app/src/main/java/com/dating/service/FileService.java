@@ -28,32 +28,47 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 
 /**
- * Stores uploaded files on disk and their metadata in the database.
+ * Сервис файлов: хранит загруженные файлы на диске, а их метаданные — в базе данных.
  *
- * Only an allowlist of extensions is accepted. Anything that a browser could execute when it is
- * served from our own origin (html, svg, js, ...) is rejected, because uploads are public.
+ * Принимается только список разрешённых расширений. Всё, что браузер мог бы выполнить,
+ * будучи отданным с нашего же origin (html, svg, js и т. п.), отклоняется,
+ * потому что загруженные файлы общедоступны.
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class FileService {
 
-    /** URL prefix under which uploaded files are served (see WebConfig). */
+    /** URL-префикс, по которому отдаются загруженные файлы (см. WebConfig). */
     public static final String UPLOAD_URL_PREFIX = "/uploads/";
 
+    /** Разрешённые расширения изображений. */
     private static final Set<String> IMAGE_EXTENSIONS = Set.of("jpg", "jpeg", "png", "gif", "webp");
+    /** Разрешённые расширения документов. */
     private static final Set<String> DOCUMENT_EXTENSIONS =
             Set.of("pdf", "txt", "doc", "docx", "xls", "xlsx", "odt", "ods");
+    /** Безопасное расширение: только строчные латинские буквы и цифры, длиной от 1 до 10 символов. */
     private static final Pattern SAFE_EXTENSION = Pattern.compile("[a-z0-9]{1,10}");
 
     private final FileRepository fileRepository;
     private final UserRepository userRepository;
     private final NewsRepository newsRepository;
 
+    /** Каталог на диске, в котором хранятся загруженные файлы (настройка {@code app.upload.dir}). */
     @Value("${app.upload.dir}")
     private String uploadDir;
 
-    /** Uploads one or more files (images or documents). All files are validated before any is stored. */
+    /**
+     * Загружает один или несколько файлов (изображения или документы).
+     * Сначала проверяются все файлы, и только потом начинается сохранение, поэтому
+     * при ошибке в одном из файлов не сохраняется ни один.
+     *
+     * @param files    загружаемые файлы
+     * @param username имя пользователя — владельца файлов
+     * @return описания сохранённых файлов
+     * @throws BadRequestException  если файл пустой, имеет недопустимый тип или не является изображением
+     * @throws FileStorageException если не удалось записать файл на диск
+     */
     @Transactional
     public List<FileDto> uploadFiles(List<MultipartFile> files, String username) {
         User user = userRepository.findByUsernameOrThrow(username);
@@ -63,14 +78,30 @@ public class FileService {
                 .toList();
     }
 
-    /** Uploads a single image (used for news pictures). */
+    /**
+     * Загружает одно изображение (используется для картинок новостей).
+     *
+     * @param file     файл изображения
+     * @param username имя пользователя — владельца файла
+     * @return описание сохранённого файла
+     * @throws BadRequestException  если файл пустой или не является допустимым изображением
+     * @throws FileStorageException если не удалось записать файл на диск
+     */
     @Transactional
     public FileDto uploadImage(MultipartFile file, String username) {
         User user = userRepository.findByUsernameOrThrow(username);
         return FileDto.from(store(file, user, true));
     }
 
-    /** Stores a new avatar, makes it the user's avatar and removes the previous avatar file. */
+    /**
+     * Сохраняет новый аватар, делает его аватаром пользователя и удаляет файл предыдущего аватара.
+     *
+     * @param file     файл изображения
+     * @param username имя пользователя
+     * @return описание сохранённого файла
+     * @throws BadRequestException  если файл пустой или не является допустимым изображением
+     * @throws FileStorageException если не удалось записать файл на диск
+     */
     @Transactional
     public FileDto uploadAvatar(MultipartFile file, String username) {
         User user = userRepository.findByUsernameOrThrow(username);
@@ -85,6 +116,12 @@ public class FileService {
         return FileDto.from(saved);
     }
 
+    /**
+     * Возвращает список файлов, загруженных пользователем.
+     *
+     * @param username имя пользователя
+     * @return описания файлов пользователя
+     */
     @Transactional(readOnly = true)
     public List<FileDto> getUserFiles(String username) {
         User user = userRepository.findByUsernameOrThrow(username);
@@ -93,7 +130,15 @@ public class FileService {
                 .toList();
     }
 
-    /** Deletes a file. Only its owner may do that. If it was the owner's avatar, the avatar is cleared. */
+    /**
+     * Удаляет файл. Это может сделать только его владелец. Если файл был аватаром владельца,
+     * аватар сбрасывается; новости, использовавшие файл как картинку, остаются без картинки.
+     *
+     * @param fileId   идентификатор файла
+     * @param username имя пользователя, выполняющего удаление
+     * @throws com.dating.exception.ResourceNotFoundException если файл не найден
+     * @throws ForbiddenException                              если файл чужой или у него нет владельца
+     */
     @Transactional
     public void deleteFile(Long fileId, String username) {
         FileEntity file = fileRepository.findByIdOrThrow(fileId);
@@ -107,7 +152,11 @@ public class FileService {
         removeFile(file);
     }
 
-    /** Removes every file of a user (disk and database). Used when the account is deleted. */
+    /**
+     * Удаляет все файлы пользователя (с диска и из базы данных). Вызывается при удалении аккаунта.
+     *
+     * @param user владелец файлов
+     */
     @Transactional
     public void deleteAllFilesOf(User user) {
         List<FileEntity> files = fileRepository.findByUser(user);
@@ -118,8 +167,18 @@ public class FileService {
         fileRepository.deleteAll(files);
     }
 
-    // ------------------------------------------------------------------ internals
+    // ------------------------------------------------------------------ внутренние методы
 
+    /**
+     * Проверяет файл, записывает его на диск под случайным именем и сохраняет запись о нём в базе данных.
+     *
+     * @param file      загружаемый файл
+     * @param user      владелец файла
+     * @param imageOnly {@code true}, если допустимы только изображения
+     * @return сохранённая сущность файла
+     * @throws BadRequestException  если файл не прошёл проверку
+     * @throws FileStorageException если не удалось записать файл на диск
+     */
     private FileEntity store(MultipartFile file, User user, boolean imageOnly) {
         String extension = validate(file, imageOnly);
         String storedName = UUID.randomUUID() + "." + extension;
@@ -134,7 +193,16 @@ public class FileService {
                 .build());
     }
 
-    /** Returns the validated, lower-case extension or throws {@link BadRequestException}. */
+    /**
+     * Проверяет файл и возвращает его расширение в нижнем регистре.
+     * Файл должен быть непустым и иметь расширение из списка разрешённых; для изображений
+     * дополнительно проверяется, что заявленный Content-Type начинается с {@code image/}.
+     *
+     * @param file      проверяемый файл
+     * @param imageOnly {@code true}, если допустимы только изображения
+     * @return проверенное расширение в нижнем регистре
+     * @throws BadRequestException если файл не прошёл проверку
+     */
     private static String validate(MultipartFile file, boolean imageOnly) {
         if (file == null || file.isEmpty()) {
             throw new BadRequestException("Файл пустой");
@@ -157,6 +225,14 @@ public class FileService {
         return extension;
     }
 
+    /**
+     * Копирует содержимое файла в каталог загрузок под указанным именем,
+     * при необходимости создавая каталог.
+     *
+     * @param file       загружаемый файл
+     * @param storedName имя, под которым файл сохраняется на диске
+     * @throws FileStorageException при ошибке ввода-вывода
+     */
     private void writeToDisk(MultipartFile file, String storedName) {
         Path directory = Paths.get(uploadDir);
         try {
@@ -169,23 +245,41 @@ public class FileService {
         }
     }
 
+    /**
+     * Полностью удаляет файл: сбрасывает ссылки на него в новостях, удаляет его с диска
+     * и удаляет запись из базы данных.
+     *
+     * @param file удаляемый файл
+     */
     private void removeFile(FileEntity file) {
         newsRepository.clearImagePath(file.getFilePath());
         deleteFromDisk(file);
         fileRepository.delete(file);
     }
 
+    /**
+     * Удаляет файл с диска. Ошибка удаления только логируется: запись в базе данных
+     * всё равно будет удалена, а оставшийся «осиротевший» файл не стоит срыва запроса.
+     *
+     * @param file файл, чьё содержимое нужно удалить с диска
+     */
     private void deleteFromDisk(FileEntity file) {
         Path storedName = Paths.get(file.getFilePath()).getFileName();
         try {
             Files.deleteIfExists(Paths.get(uploadDir).resolve(storedName));
         } catch (IOException e) {
-            // The database record is still removed; an orphaned file is not worth failing the request.
+            // Запись в базе данных всё равно удаляется; из-за осиротевшего файла не стоит ронять запрос.
             log.warn("Не удалось удалить файл {} с диска", file.getFilePath(), e);
         }
     }
 
-    /** Lower-case extension without the dot, or an empty string if there is none or it looks unsafe. */
+    /**
+     * Выделяет расширение имени файла.
+     *
+     * @param filename исходное имя файла (может быть {@code null})
+     * @return расширение в нижнем регистре без точки либо пустая строка,
+     *         если его нет или оно выглядит небезопасным
+     */
     private static String extensionOf(String filename) {
         if (filename == null) {
             return "";

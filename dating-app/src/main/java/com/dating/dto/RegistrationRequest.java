@@ -8,6 +8,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
+/** Запрос на регистрацию нового пользователя. */
 @Data
 public class RegistrationRequest {
     @NotBlank(message = "Имя пользователя обязательно")
@@ -33,7 +34,8 @@ public class RegistrationRequest {
     @Max(value = 100, message = "Некорректный возраст")
     private Integer age;
 
-    @Pattern(regexp = "^(male|female)?$", message = "Некорректное значение пола")
+    @NotBlank(message = "Укажите пол")
+    @Pattern(regexp = "^(male|female)$", message = "Некорректное значение пола")
     private String gender;
 
     @Size(max = 100, message = "Название города слишком длинное (максимум 100 символов)")

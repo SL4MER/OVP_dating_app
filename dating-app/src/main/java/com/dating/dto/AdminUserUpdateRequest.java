@@ -6,10 +6,11 @@ import lombok.ToString;
 
 import java.util.Set;
 
-/** Everything a user can edit about themselves, plus the role assignment only admins may change. */
+/** Всё, что пользователь может изменить в своём профиле, плюс назначение ролей, доступное только администраторам. */
 @Data
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
 public class AdminUserUpdateRequest extends UserUpdateRequest {
+    /** Новый набор ролей пользователя (например, {@code ROLE_USER}); если {@code null}, роли не меняются. */
     private Set<String> roles;
 }
