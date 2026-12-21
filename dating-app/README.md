@@ -59,12 +59,9 @@
 
 ### 2. Установка PostgreSQL
 ```bash
-# Создать базу данных
+# Проект по умолчанию использует стандартную базу "postgres" (отдельную создавать не нужно).
+# Если хотите свою базу — создайте её и укажите в DB_URL:
 createdb dating_app
-
-# Или через psql
-psql -U postgres
-CREATE DATABASE dating_app;
 ```
 
 ### 3. Настройка подключения к БД
@@ -72,10 +69,12 @@ CREATE DATABASE dating_app;
 ```yaml
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/dating_app
+    url: jdbc:postgresql://localhost:5432/postgres
     username: postgres
-    password: postgres
+    password: <пароль вашей БД>
 ```
+По умолчанию используются база `postgres` и пользователь `postgres`; пароль по умолчанию
+задан в `application.yml`. В боевой среде задайте его через `DB_PASSWORD`.
 
 Значения по умолчанию в `application.yml` можно переопределить переменными окружения
 (без правки файла):
