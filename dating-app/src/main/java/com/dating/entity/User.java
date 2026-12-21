@@ -5,6 +5,8 @@ import lombok.*;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "users")
@@ -73,5 +75,12 @@ public class User {
     public void incrementVisitCount() {
         this.visitCount++;
         this.lastVisit = LocalDateTime.now();
+    }
+
+    /** Role names such as {@code ROLE_USER}, sorted so the output is stable. */
+    public Set<String> roleNames() {
+        return roles.stream()
+                .map(role -> role.getName().name())
+                .collect(Collectors.toCollection(TreeSet::new));
     }
 }

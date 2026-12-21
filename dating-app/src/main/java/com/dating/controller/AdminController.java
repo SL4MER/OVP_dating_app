@@ -3,10 +3,17 @@ package com.dating.controller;
 import com.dating.dto.AdminUserUpdateRequest;
 import com.dating.dto.UserDto;
 import com.dating.service.UserService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
@@ -19,30 +26,32 @@ public class AdminController {
     private final UserService userService;
 
     @GetMapping("/users")
-    public ResponseEntity<List<UserDto>> getAllUsers() {
-        return ResponseEntity.ok(userService.getAllUsers());
+    public List<UserDto> getAllUsers() {
+        return userService.getAllUsers();
     }
 
     @GetMapping("/users/{id}")
-    public ResponseEntity<UserDto> getUserById(@PathVariable Long id) {
-        return ResponseEntity.ok(userService.getUserById(id));
+    public UserDto getUserById(@PathVariable Long id) {
+        return userService.getUserById(id);
     }
 
     @PutMapping("/users/{id}")
-    public ResponseEntity<UserDto> updateUser(@PathVariable Long id,
-                                               @RequestBody AdminUserUpdateRequest request) {
-        return ResponseEntity.ok(userService.adminUpdateUser(id, request));
+    public UserDto updateUser(@PathVariable Long id,
+                              @Valid @RequestBody AdminUserUpdateRequest request,
+                              Authentication authentication) {
+        return userService.adminUpdateUser(id, request, authentication.getName());
     }
 
     @DeleteMapping("/users/{id}")
-    public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
-        userService.deleteUser(id);
-        return ResponseEntity.ok().build();
+    public void deleteUser(@PathVariable Long id, Authentication authentication) {
+        userService.deleteUser(id, authentication.getName());
     }
 
+    /** Same behaviour as {@link #updateUser}; kept as a separate endpoint for API compatibility. */
     @PutMapping("/users/{id}/roles")
-    public ResponseEntity<UserDto> assignRoles(@PathVariable Long id,
-                                                @RequestBody AdminUserUpdateRequest request) {
-        return ResponseEntity.ok(userService.adminUpdateUser(id, request));
+    public UserDto assignRoles(@PathVariable Long id,
+                               @Valid @RequestBody AdminUserUpdateRequest request,
+                               Authentication authentication) {
+        return userService.adminUpdateUser(id, request, authentication.getName());
     }
 }
