@@ -1,5 +1,6 @@
 package com.dating.service;
 
+import com.dating.dto.NewsDto;
 import com.dating.dto.NewsRequest;
 import com.dating.entity.News;
 import com.dating.entity.User;
@@ -18,38 +19,38 @@ public class NewsService {
     private final NewsRepository newsRepository;
     private final UserRepository userRepository;
 
-    public List<News> getAllNews() {
-        return newsRepository.findAllByOrderByCreatedAtDesc();
+    @Transactional(readOnly = true)
+    public List<NewsDto> getAllNews() {
+        return newsRepository.findAllByOrderByCreatedAtDesc().stream()
+                .map(NewsDto::from)
+                .toList();
     }
 
-    public News getNewsById(Long id) {
-        return newsRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Новость не найдена"));
+    @Transactional(readOnly = true)
+    public NewsDto getNewsById(Long id) {
+        return NewsDto.from(newsRepository.findByIdOrThrow(id));
     }
 
     @Transactional
-    public News createNews(NewsRequest request, String username) {
-        User author = userRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("Пользователь не найден"));
+    public NewsDto createNews(NewsRequest request, String username) {
+        User author = userRepository.findByUsernameOrThrow(username);
 
-        News news = News.builder()
+        News news = newsRepository.save(News.builder()
                 .title(request.getTitle())
                 .content(request.getContent())
                 .author(author)
-                .build();
-
-        return newsRepository.save(news);
+                .build());
+        return NewsDto.from(news);
     }
 
     @Transactional
-    public News updateNews(Long id, NewsRequest request) {
-        News news = newsRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Новость не найдена"));
-
+    public NewsDto updateNews(Long id, NewsRequest request) {
+        News news = newsRepository.findByIdOrThrow(id);
         news.setTitle(request.getTitle());
         news.setContent(request.getContent());
 
-        return newsRepository.save(news);
+        // Flush so the @PreUpdate hook refreshes updatedAt before the DTO is built.
+        return NewsDto.from(newsRepository.saveAndFlush(news));
     }
 
     @Transactional
@@ -57,10 +58,8 @@ public class NewsService {
         newsRepository.deleteById(id);
     }
 
+    @Transactional
     public void setNewsImage(Long newsId, String imagePath) {
-        News news = newsRepository.findById(newsId)
-                .orElseThrow(() -> new RuntimeException("Новость не найдена"));
-        news.setImagePath(imagePath);
-        newsRepository.save(news);
+        newsRepository.findByIdOrThrow(newsId).setImagePath(imagePath);
     }
 }

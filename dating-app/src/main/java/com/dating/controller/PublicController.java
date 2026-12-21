@@ -1,13 +1,16 @@
 package com.dating.controller;
 
-import com.dating.dto.UserDto;
+import com.dating.dto.PublicProfileDto;
 import com.dating.service.UserService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/** Endpoints open to everyone. They only ever return {@link PublicProfileDto}, never private user data. */
 @RestController
 @RequestMapping("/api/public")
 @RequiredArgsConstructor
@@ -16,12 +19,12 @@ public class PublicController {
     private final UserService userService;
 
     @GetMapping("/profiles")
-    public ResponseEntity<List<UserDto>> getAllProfiles() {
-        return ResponseEntity.ok(userService.getAllProfiles());
+    public List<PublicProfileDto> getAllProfiles() {
+        return userService.getPublicProfiles();
     }
 
     @GetMapping("/profiles/{id}")
-    public ResponseEntity<UserDto> getProfileById(@PathVariable Long id) {
-        return ResponseEntity.ok(userService.getUserById(id));
+    public PublicProfileDto getProfileById(@PathVariable Long id) {
+        return userService.getPublicProfile(id);
     }
 }

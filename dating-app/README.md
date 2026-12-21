@@ -77,6 +77,16 @@ spring:
     password: postgres
 ```
 
+Значения по умолчанию в `application.yml` можно переопределить переменными окружения
+(без правки файла):
+
+| Переменная | Назначение |
+|---|---|
+| `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | Подключение к PostgreSQL |
+| `JWT_SECRET` | Секрет подписи JWT, не короче 32 символов. Если не задан — при каждом запуске генерируется случайный (после перезапуска все должны войти заново) |
+| `ADMIN_PASSWORD` | Пароль пользователя `admin` (см. ниже) |
+| `SHOW_SQL` | `true` — выводить SQL-запросы в лог (по умолчанию выключено) |
+
 ### 4. Запуск через IntelliJ IDEA Ultimate
 1. Откройте проект в IntelliJ IDEA Ultimate
 2. Дождитесь загрузки Gradle-зависимостей
@@ -101,7 +111,11 @@ gradle bootRun
 
 ### Администратор:
 - Логин: `admin`
-- Пароль: `admin123`
+- Пароль: задаётся переменной окружения `ADMIN_PASSWORD`.
+  Если она не задана, при первом запуске создаётся **случайный пароль** — он один раз
+  выводится в лог приложения (строка «Создан администратор ... со СЛУЧАЙНЫМ паролем»).
+- Чтобы сменить пароль уже существующего администратора (например, если база была создана
+  старой версией со стандартным паролем), задайте `ADMIN_PASSWORD` и перезапустите приложение.
 
 ## API Endpoints
 
@@ -163,14 +177,27 @@ dating-app/
         │   │   ├── UserDto.java
         │   │   ├── UserUpdateRequest.java
         │   │   ├── AdminUserUpdateRequest.java
-        │   │   └── NewsRequest.java
+        │   │   ├── NewsRequest.java
+        │   │   ├── NewsDto.java
+        │   │   ├── FileDto.java
+        │   │   ├── UploadResponse.java
+        │   │   └── PublicProfileDto.java
         │   ├── entity/
         │   │   ├── User.java
         │   │   ├── Role.java
         │   │   ├── News.java
         │   │   └── FileEntity.java
         │   ├── exception/
-        │   │   └── GlobalExceptionHandler.java
+        │   │   ├── GlobalExceptionHandler.java
+        │   │   ├── ApiException.java
+        │   │   ├── ResourceNotFoundException.java   (404)
+        │   │   ├── DuplicateResourceException.java  (409)
+        │   │   ├── ForbiddenException.java          (403)
+        │   │   ├── TooManyRequestsException.java    (429)
+        │   │   ├── BadRequestException.java         (400)
+        │   │   ├── FileStorageException.java        (500)
+        │   │   ├── ErrorResponse.java
+        │   │   └── ValidationErrorResponse.java
         │   ├── repository/
         │   │   ├── UserRepository.java
         │   │   ├── RoleRepository.java
@@ -180,8 +207,11 @@ dating-app/
         │   │   ├── SecurityConfig.java
         │   │   ├── JwtTokenProvider.java
         │   │   ├── JwtAuthenticationFilter.java
-        │   │   └── CustomUserDetailsService.java
+        │   │   ├── CustomUserDetailsService.java
+        │   │   ├── LoginAttemptService.java
+        │   │   └── ModeratorOrAdmin.java
         │   └── service/
+        │       ├── AuthService.java
         │       ├── UserService.java
         │       ├── NewsService.java
         │       └── FileService.java
@@ -199,7 +229,16 @@ dating-app/
 - JWT токены имеют срок действия 24 часа
 - Stateless сессии (без HTTP-сессий)
 - CORS настроен для localhost
-- Валидация входных данных
+- Валидация входных данных (возраст 18–100, длины полей, допустимые значения пола)
+- Весь пользовательский текст экранируется перед выводом на страницу (защита от XSS)
+- Загрузка файлов только из белого списка расширений (изображения и документы);
+  html/svg/js и т.п. отклоняются
+- Файл может удалить только его владелец; аватар заменяется без «мусора»
+- Публичная лента показывает только публичные поля анкеты (без email, ролей и статистики),
+  администраторы в ленте не показываются
+- Защита от подбора пароля: 5 неудачных попыток входа за 15 минут с одного IP на один логин — блокировка
+- Администратор не может удалить свой аккаунт и снять с себя роль администратора
+- Просроченный токен приводит к автоматическому выходу (HTTP 401), нехватка прав — HTTP 403
 - Spring Security 7.2 с современным API
 
 ## Миграция с Spring Boot 3.x

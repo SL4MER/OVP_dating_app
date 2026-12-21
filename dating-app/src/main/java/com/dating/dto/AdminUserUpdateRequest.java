@@ -1,15 +1,15 @@
 package com.dating.dto;
 
 import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
+
 import java.util.Set;
 
+/** Everything a user can edit about themselves, plus the role assignment only admins may change. */
 @Data
-public class AdminUserUpdateRequest {
-    private String firstName;
-    private String lastName;
-    private Integer age;
-    private String gender;
-    private String city;
-    private String aboutMe;
+@EqualsAndHashCode(callSuper = true)
+@ToString(callSuper = true)
+public class AdminUserUpdateRequest extends UserUpdateRequest {
     private Set<String> roles;
 }
