@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class UserService {
 
-    private static final String ADMIN_ROLE = RoleName.ROLE_ADMIN.name();
+    private static final String USER_ROLE = RoleName.ROLE_USER.name();
 
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
@@ -48,11 +48,11 @@ public class UserService {
 
     // ------------------------------------------------------------- public profiles
 
-    /** Profiles shown in the public feed. Administrator accounts are not listed. */
+    /** Profiles shown in the public feed. Only accounts that have the USER role are listed; admin-only and moderator-only accounts stay invisible. */
     @Transactional(readOnly = true)
     public List<PublicProfileDto> getPublicProfiles() {
         return userRepository.findAll().stream()
-                .filter(user -> !isAdmin(user))
+                .filter(UserService::isRegularUser)
                 .map(PublicProfileDto::from)
                 .toList();
     }
@@ -60,7 +60,7 @@ public class UserService {
     @Transactional(readOnly = true)
     public PublicProfileDto getPublicProfile(Long id) {
         User user = userRepository.findByIdOrThrow(id);
-        if (isAdmin(user)) {
+        if (!isRegularUser(user)) {
             throw new ResourceNotFoundException("Пользователь не найден");
         }
         return PublicProfileDto.from(user);
@@ -124,8 +124,9 @@ public class UserService {
 
     // ------------------------------------------------------------------- helpers
 
-    private static boolean isAdmin(User user) {
-        return user.roleNames().contains(ADMIN_ROLE);
+    /** True if the account is an ordinary user (has the USER role), as opposed to a staff-only account. */
+    private static boolean isRegularUser(User user) {
+        return user.roleNames().contains(USER_ROLE);
     }
 
     /** Copies only the fields that were actually sent (non-null) onto the user. */

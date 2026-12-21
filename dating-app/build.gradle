@@ -43,3 +43,9 @@ dependencies {
 tasks.named('test') {
     useJUnitPlatform()
 }
+
+// Keep method parameter names in the compiled classes. Spring needs them for unnamed
+// @PathVariable / @RequestParam arguments when the project is built by the IDE's own compiler.
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs << '-parameters'
+}

@@ -24,7 +24,7 @@ public class PublicController {
     }
 
     @GetMapping("/profiles/{id}")
-    public PublicProfileDto getProfileById(@PathVariable Long id) {
+    public PublicProfileDto getProfileById(@PathVariable("id") Long id) {
         return userService.getPublicProfile(id);
     }
 }

@@ -173,17 +173,22 @@ async function deleteResource(path, confirmText, onDone) {
 // ---------------------------------------------------------------------------
 // Navigation
 // ---------------------------------------------------------------------------
+// The administrator panel (users + news) and the moderator panel (news only) share one page element.
+const PAGE_ELEMENTS = { moderator: 'admin' };
+
 const PAGE_LOADERS = {
     feed: loadProfiles,
     news: loadNews,
     profile: loadProfile,
     admin: () => {
-        // Only administrators may list users; moderators just manage news.
-        const isAdmin = session.hasAnyRole('ROLE_ADMIN');
-        $('usersSection').style.display = isAdmin ? '' : 'none';
-        if (isAdmin) {
-            loadAdminUsers();
-        }
+        $('adminTitle').textContent = 'Панель администратора';
+        $('usersSection').style.display = '';
+        loadAdminUsers();
+        loadAdminNews();
+    },
+    moderator: () => {
+        $('adminTitle').textContent = 'Панель модератора';
+        $('usersSection').style.display = 'none';
         loadAdminNews();
     },
 };
@@ -196,6 +201,7 @@ const ROUTES = {
     register: '/register',
     profile: '/profile',
     admin: '/admin',
+    moderator: '/moderator',
 };
 const PAGE_BY_PATH = Object.fromEntries(Object.entries(ROUTES).map(([page, path]) => [path, page]));
 
@@ -206,9 +212,14 @@ function pageFromLocation() {
 
 /** Redirects pages the current user may not see (this is only convenience; the server enforces access). */
 function resolvePage(pageId) {
-    if ((pageId === 'profile' || pageId === 'admin') && !session.isLoggedIn) return 'login';
+    if ((pageId === 'profile' || pageId === 'admin' || pageId === 'moderator') && !session.isLoggedIn) return 'login';
     if ((pageId === 'login' || pageId === 'register') && session.isLoggedIn) return 'profile';
-    if (pageId === 'admin' && !session.hasAnyRole('ROLE_ADMIN', 'ROLE_MODERATOR')) return 'profile';
+    if (pageId === 'admin' && !session.hasAnyRole('ROLE_ADMIN')) {
+        return session.hasAnyRole('ROLE_MODERATOR') ? 'moderator' : 'profile';
+    }
+    if (pageId === 'moderator' && !session.hasAnyRole('ROLE_MODERATOR')) {
+        return session.hasAnyRole('ROLE_ADMIN') ? 'admin' : 'profile';
+    }
     return pageId;
 }
 
@@ -232,7 +243,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function showPage(pageId) {
     document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
-    const page = $(`page-${pageId}`);
+    const page = $(`page-${PAGE_ELEMENTS[pageId] || pageId}`);
     if (page) {
         page.classList.add('active');
     }
@@ -249,7 +260,8 @@ function updateNavigation() {
     setVisible('navRegister', !loggedIn);
     setVisible('navProfile', loggedIn);
     setVisible('navLogout', loggedIn);
-    setVisible('navAdmin', loggedIn && session.hasAnyRole('ROLE_ADMIN', 'ROLE_MODERATOR'));
+    setVisible('navAdmin', loggedIn && session.hasAnyRole('ROLE_ADMIN'));
+    setVisible('navModerator', loggedIn && session.hasAnyRole('ROLE_MODERATOR'));
 }
 
 // ---------------------------------------------------------------------------
