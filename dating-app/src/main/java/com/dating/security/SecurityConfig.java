@@ -1,5 +1,6 @@
 package com.dating.security;
 
+import com.dating.config.WebConfig;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -52,6 +53,8 @@ public class SecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
+                // Pages of the frontend; what a visitor may do on them is enforced by the API.
+                .requestMatchers(HttpMethod.GET, WebConfig.PAGE_ROUTES).permitAll()
                 // The news feed is shown on the public page; only reading is public.
                 .requestMatchers(HttpMethod.GET, "/api/news", "/api/news/**").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")

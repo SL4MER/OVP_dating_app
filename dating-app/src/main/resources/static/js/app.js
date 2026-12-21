@@ -129,7 +129,7 @@ function firstMessage(error) {
 function handleSessionExpired() {
     session.end();
     updateNavigation();
-    showPage('login');
+    navigate('login');
     showError('loginError', 'Сессия истекла. Войдите снова');
 }
 
@@ -188,9 +188,46 @@ const PAGE_LOADERS = {
     },
 };
 
+/** Each page has its own address, so links, the back button and refresh work. Keep in sync with WebConfig.PAGE_ROUTES. */
+const ROUTES = {
+    feed: '/',
+    news: '/news',
+    login: '/login',
+    register: '/register',
+    profile: '/profile',
+    admin: '/admin',
+};
+const PAGE_BY_PATH = Object.fromEntries(Object.entries(ROUTES).map(([page, path]) => [path, page]));
+
+function pageFromLocation() {
+    const path = location.pathname.replace(/\/+$/, '') || '/';
+    return PAGE_BY_PATH[path] || 'feed';
+}
+
+/** Redirects pages the current user may not see (this is only convenience; the server enforces access). */
+function resolvePage(pageId) {
+    if ((pageId === 'profile' || pageId === 'admin') && !session.isLoggedIn) return 'login';
+    if ((pageId === 'login' || pageId === 'register') && session.isLoggedIn) return 'profile';
+    if (pageId === 'admin' && !session.hasAnyRole('ROLE_ADMIN', 'ROLE_MODERATOR')) return 'profile';
+    return pageId;
+}
+
+/** Shows a page and puts its address into the browser bar. Returns false so it can be used as `return navigate(...)` in links. */
+function navigate(pageId, { replace = false } = {}) {
+    const target = resolvePage(pageId);
+    const path = ROUTES[target];
+    if (location.pathname !== path) {
+        history[replace ? 'replaceState' : 'pushState']({}, '', path);
+    }
+    showPage(target);
+    return false;
+}
+
+window.addEventListener('popstate', () => navigate(pageFromLocation(), { replace: true }));
+
 document.addEventListener('DOMContentLoaded', () => {
     updateNavigation();
-    showPage('feed');
+    navigate(pageFromLocation(), { replace: true });
 });
 
 function showPage(pageId) {
@@ -231,7 +268,7 @@ async function handleLogin(event) {
 
         session.start(data);
         updateNavigation();
-        showPage('profile');
+        navigate('profile');
         hideError('loginError');
     } catch (error) {
         showError('loginError', error.message);
@@ -256,7 +293,7 @@ async function handleRegister(event) {
 
         session.start(data);
         updateNavigation();
-        showPage('profile');
+        navigate('profile');
         hideError('registerError');
     } catch (error) {
         showError('registerError', error.message);
@@ -266,7 +303,7 @@ async function handleRegister(event) {
 function logout() {
     session.end();
     updateNavigation();
-    showPage('feed');
+    navigate('feed');
 }
 
 // ---------------------------------------------------------------------------
