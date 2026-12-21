@@ -7,9 +7,9 @@ server:
 spring:
   datasource:
     # Defaults match the local setup from the README; override with environment variables elsewhere.
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/postgres}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/dating_app}
     username: ${DB_USERNAME:postgres}
-    password: ${DB_PASSWORD:babah}
+    password: ${DB_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
 
   jpa:

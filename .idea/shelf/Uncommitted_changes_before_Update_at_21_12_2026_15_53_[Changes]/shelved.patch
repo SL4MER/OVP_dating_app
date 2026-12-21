@@ -1,0 +1,1691 @@
+Index: dating-app/src/main/resources/application.yml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>server:\r\n  port: 8080\r\n  servlet:\r\n    session:\r\n      timeout: 30m\r\n\r\nspring:\r\n  datasource:\r\n    # Defaults match the local setup from the README; override with environment variables elsewhere.\r\n    url: ${DB_URL:jdbc:postgresql://localhost:5432/dating_app}\r\n    username: ${DB_USERNAME:postgres}\r\n    password: ${DB_PASSWORD:postgres}\r\n    driver-class-name: org.postgresql.Driver\r\n\r\n  jpa:\r\n    hibernate:\r\n      ddl-auto: update\r\n    show-sql: ${SHOW_SQL:false}\r\n    properties:\r\n      hibernate:\r\n        dialect: org.hibernate.dialect.PostgreSQLDialect\r\n        format_sql: true\r\n\r\n  servlet:\r\n    multipart:\r\n      max-file-size: 10MB\r\n      max-request-size: 50MB\r\n\r\n  jackson:\r\n    serialization:\r\n      write-dates-as-timestamps: false\r\n    default-property-inclusion: non_null\r\n\r\napp:\r\n  jwt:\r\n    # No default on purpose: set JWT_SECRET (32+ characters). If empty, a random key is generated at startup.\r\n    secret: ${JWT_SECRET:}\r\n    expiration: 86400000 # 24 hours in milliseconds\r\n  admin:\r\n    # Password of the built-in \"admin\" account. If empty, a random one is generated and logged once.\r\n    password: ${ADMIN_PASSWORD:}\r\n  upload:\r\n    dir: uploads\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/dating-app/src/main/resources/application.yml b/dating-app/src/main/resources/application.yml
+--- a/dating-app/src/main/resources/application.yml	(revision 6676af0b5dc714082dcdd1a9f00d7c3a1b32b18f)
++++ b/dating-app/src/main/resources/application.yml	(date 1797856070476)
+@@ -7,9 +7,9 @@
+ spring:
+   datasource:
+     # Defaults match the local setup from the README; override with environment variables elsewhere.
+-    url: ${DB_URL:jdbc:postgresql://localhost:5432/dating_app}
++    url: ${DB_URL:jdbc:postgresql://localhost:5432/postgres}
+     username: ${DB_USERNAME:postgres}
+-    password: ${DB_PASSWORD:postgres}
++    password: ${DB_PASSWORD:babah}
+     driver-class-name: org.postgresql.Driver
+ 
+   jpa:
+@@ -27,8 +27,6 @@
+       max-request-size: 50MB
+ 
+   jackson:
+-    serialization:
+-      write-dates-as-timestamps: false
+     default-property-inclusion: non_null
+ 
+ app:
+Index: dating-app/out/production/resources/static/css/style.css
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/dating-app/out/production/resources/static/css/style.css b/dating-app/out/production/resources/static/css/style.css
+new file mode 100644
+--- /dev/null	(date 1797621793308)
++++ b/dating-app/out/production/resources/static/css/style.css	(date 1797621793308)
+@@ -0,0 +1,551 @@
++/* Reset & Base */
++* {
++    margin: 0;
++    padding: 0;
++    box-sizing: border-box;
++}
++
++body {
++    font-family: 'Inter', sans-serif;
++    background: #f5f7fa;
++    color: #333;
++    min-height: 100vh;
++    display: flex;
++    flex-direction: column;
++}
++
++.container {
++    max-width: 1200px;
++    margin: 0 auto;
++    padding: 0 20px;
++}
++
++/* Navbar */
++.navbar {
++    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
++    padding: 15px 0;
++    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
++    position: sticky;
++    top: 0;
++    z-index: 1000;
++}
++
++.nav-container {
++    max-width: 1200px;
++    margin: 0 auto;
++    padding: 0 20px;
++    display: flex;
++    justify-content: space-between;
++    align-items: center;
++}
++
++.nav-logo {
++    color: white;
++    font-size: 1.5rem;
++    font-weight: 700;
++    text-decoration: none;
++}
++
++.nav-links {
++    display: flex;
++    gap: 20px;
++    align-items: center;
++}
++
++.nav-links a {
++    color: rgba(255,255,255,0.9);
++    text-decoration: none;
++    font-weight: 500;
++    transition: color 0.3s;
++}
++
++.nav-links a:hover {
++    color: white;
++}
++
++.btn-nav {
++    background: rgba(255,255,255,0.2);
++    padding: 8px 16px;
++    border-radius: 20px;
++    backdrop-filter: blur(10px);
++}
++
++/* Main Content */
++.main-content {
++    flex: 1;
++    padding: 40px 0;
++}
++
++.page {
++    display: none;
++}
++
++.page.active {
++    display: block;
++}
++
++.page-title {
++    font-size: 2rem;
++    margin-bottom: 10px;
++    color: #2d3748;
++}
++
++.page-subtitle {
++    color: #718096;
++    margin-bottom: 30px;
++    font-size: 1.1rem;
++}
++
++/* Auth Card */
++.auth-card {
++    max-width: 500px;
++    margin: 0 auto;
++    background: white;
++    padding: 40px;
++    border-radius: 16px;
++    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
++}
++
++.auth-card h2 {
++    margin-bottom: 25px;
++    color: #2d3748;
++}
++
++.auth-link {
++    text-align: center;
++    margin-top: 20px;
++    color: #718096;
++}
++
++.auth-link a {
++    color: #667eea;
++    text-decoration: none;
++    font-weight: 500;
++}
++
++/* Forms */
++.form-group {
++    margin-bottom: 18px;
++    flex: 1;
++}
++
++.form-group label {
++    display: block;
++    margin-bottom: 6px;
++    font-weight: 500;
++    color: #4a5568;
++    font-size: 0.9rem;
++}
++
++.form-group input,
++.form-group select,
++.form-group textarea {
++    width: 100%;
++    padding: 12px 16px;
++    border: 2px solid #e2e8f0;
++    border-radius: 8px;
++    font-size: 1rem;
++    transition: border-color 0.3s;
++    font-family: inherit;
++}
++
++.form-group input:focus,
++.form-group select:focus,
++.form-group textarea:focus {
++    outline: none;
++    border-color: #667eea;
++}
++
++.form-row {
++    display: flex;
++    gap: 15px;
++}
++
++/* Buttons */
++.btn {
++    padding: 12px 24px;
++    border: none;
++    border-radius: 8px;
++    font-size: 1rem;
++    font-weight: 600;
++    cursor: pointer;
++    transition: all 0.3s;
++    display: inline-block;
++}
++
++.btn-primary {
++    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
++    color: white;
++}
++
++.btn-primary:hover {
++    transform: translateY(-2px);
++    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
++}
++
++.btn-secondary {
++    background: #e2e8f0;
++    color: #4a5568;
++}
++
++.btn-secondary:hover {
++    background: #cbd5e0;
++}
++
++.btn-danger {
++    background: #fc8181;
++    color: white;
++    padding: 6px 12px;
++    font-size: 0.85rem;
++}
++
++.btn-danger:hover {
++    background: #f56565;
++}
++
++.btn-full {
++    width: 100%;
++}
++
++.error-message {
++    color: #e53e3e;
++    background: #fff5f5;
++    padding: 10px 15px;
++    border-radius: 8px;
++    margin-bottom: 15px;
++    font-size: 0.9rem;
++}
++
++/* Profiles Grid */
++.profiles-grid {
++    display: grid;
++    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
++    gap: 25px;
++}
++
++.profile-card-feed {
++    background: white;
++    border-radius: 16px;
++    overflow: hidden;
++    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
++    transition: transform 0.3s, box-shadow 0.3s;
++}
++
++.profile-card-feed:hover {
++    transform: translateY(-5px);
++    box-shadow: 0 8px 30px rgba(0,0,0,0.12);
++}
++
++.profile-card-avatar {
++    width: 100%;
++    height: 200px;
++    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
++    display: flex;
++    align-items: center;
++    justify-content: center;
++    font-size: 4rem;
++}
++
++.profile-card-avatar img {
++    width: 100%;
++    height: 100%;
++    object-fit: cover;
++}
++
++.profile-card-body {
++    padding: 20px;
++}
++
++.profile-card-body h3 {
++    margin-bottom: 8px;
++    color: #2d3748;
++}
++
++.profile-card-body .profile-meta {
++    color: #718096;
++    font-size: 0.9rem;
++    margin-bottom: 10px;
++}
++
++.profile-card-body .profile-about {
++    color: #4a5568;
++    font-size: 0.9rem;
++    line-height: 1.5;
++}
++
++/* Profile Page */
++.profile-card {
++    background: white;
++    border-radius: 16px;
++    padding: 40px;
++    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
++}
++
++.profile-header {
++    display: flex;
++    gap: 30px;
++    align-items: center;
++    margin-bottom: 30px;
++    padding-bottom: 30px;
++    border-bottom: 1px solid #e2e8f0;
++}
++
++.profile-avatar {
++    width: 120px;
++    height: 120px;
++    border-radius: 50%;
++    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
++    display: flex;
++    align-items: center;
++    justify-content: center;
++    overflow: hidden;
++}
++
++.profile-avatar img {
++    width: 100%;
++    height: 100%;
++    object-fit: cover;
++}
++
++.avatar-placeholder {
++    font-size: 3rem;
++}
++
++.profile-info h2 {
++    margin-bottom: 5px;
++}
++
++.text-muted {
++    color: #718096;
++}
++
++.profile-stats {
++    display: flex;
++    gap: 20px;
++    margin-top: 10px;
++}
++
++.stat {
++    color: #4a5568;
++    font-size: 0.9rem;
++}
++
++.profile-section {
++    margin-top: 30px;
++    padding-top: 30px;
++    border-top: 1px solid #e2e8f0;
++}
++
++.profile-section h3 {
++    margin-bottom: 20px;
++    color: #2d3748;
++}
++
++/* Files List */
++.files-list {
++    margin-top: 15px;
++}
++
++.file-item {
++    display: flex;
++    align-items: center;
++    justify-content: space-between;
++    padding: 10px 15px;
++    background: #f7fafc;
++    border-radius: 8px;
++    margin-bottom: 8px;
++}
++
++.file-item a {
++    color: #667eea;
++    text-decoration: none;
++}
++
++/* News */
++.news-list {
++    display: flex;
++    flex-direction: column;
++    gap: 20px;
++}
++
++.news-card {
++    background: white;
++    border-radius: 12px;
++    padding: 25px;
++    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
++}
++
++.news-card h3 {
++    margin-bottom: 10px;
++    color: #2d3748;
++}
++
++.news-card .news-meta {
++    color: #a0aec0;
++    font-size: 0.85rem;
++    margin-bottom: 12px;
++}
++
++.news-card .news-content {
++    color: #4a5568;
++    line-height: 1.7;
++}
++
++/* Admin */
++.admin-section {
++    background: white;
++    border-radius: 12px;
++    padding: 30px;
++    margin-bottom: 30px;
++    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
++}
++
++.admin-section h2 {
++    margin-bottom: 20px;
++    color: #2d3748;
++}
++
++.table-responsive {
++    overflow-x: auto;
++}
++
++.admin-table {
++    width: 100%;
++    border-collapse: collapse;
++}
++
++.admin-table th,
++.admin-table td {
++    padding: 12px 15px;
++    text-align: left;
++    border-bottom: 1px solid #e2e8f0;
++}
++
++.admin-table th {
++    background: #f7fafc;
++    font-weight: 600;
++    color: #4a5568;
++    font-size: 0.85rem;
++    text-transform: uppercase;
++}
++
++.admin-table tr:hover {
++    background: #f7fafc;
++}
++
++.admin-form {
++    background: #f7fafc;
++    padding: 20px;
++    border-radius: 8px;
++    margin: 15px 0;
++}
++
++.form-actions {
++    display: flex;
++    gap: 10px;
++    margin-top: 15px;
++}
++
++.admin-news-item {
++    display: flex;
++    justify-content: space-between;
++    align-items: center;
++    padding: 15px;
++    border-bottom: 1px solid #e2e8f0;
++}
++
++.admin-news-item:last-child {
++    border-bottom: none;
++}
++
++.admin-news-actions {
++    display: flex;
++    gap: 8px;
++}
++
++.btn-sm {
++    padding: 6px 12px;
++    font-size: 0.85rem;
++}
++
++/* Modal */
++.modal {
++    position: fixed;
++    top: 0;
++    left: 0;
++    width: 100%;
++    height: 100%;
++    background: rgba(0,0,0,0.5);
++    display: flex;
++    align-items: center;
++    justify-content: center;
++    z-index: 2000;
++}
++
++.modal-content {
++    background: white;
++    border-radius: 16px;
++    padding: 40px;
++    max-width: 600px;
++    width: 90%;
++    max-height: 90vh;
++    overflow-y: auto;
++    position: relative;
++}
++
++.close {
++    position: absolute;
++    top: 15px;
++    right: 20px;
++    font-size: 1.5rem;
++    cursor: pointer;
++    color: #a0aec0;
++}
++
++.close:hover {
++    color: #333;
++}
++
++.checkbox-group {
++    display: flex;
++    flex-direction: column;
++    gap: 8px;
++}
++
++.checkbox-group label {
++    display: flex;
++    align-items: center;
++    gap: 8px;
++    font-weight: normal;
++    cursor: pointer;
++}
++
++/* Footer */
++.footer {
++    background: #2d3748;
++    color: #a0aec0;
++    padding: 20px 0;
++    text-align: center;
++}
++
++/* Responsive */
++@media (max-width: 768px) {
++    .nav-links {
++        flex-wrap: wrap;
++        gap: 10px;
++    }
++
++    .form-row {
++        flex-direction: column;
++        gap: 0;
++    }
++
++    .profile-header {
++        flex-direction: column;
++        text-align: center;
++    }
++
++    .profiles-grid {
++        grid-template-columns: 1fr;
++    }
++}
+Index: dating-app/out/production/resources/static/js/app.js
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/dating-app/out/production/resources/static/js/app.js b/dating-app/out/production/resources/static/js/app.js
+new file mode 100644
+--- /dev/null	(date 1797854461202)
++++ b/dating-app/out/production/resources/static/js/app.js	(date 1797854461202)
+@@ -0,0 +1,635 @@
++// ===========================================================================
++// DatingApp frontend
++//
++// Plain (non-module) script: index.html calls the functions below from inline
++// onclick / onsubmit handlers, so everything the HTML uses must stay global.
++//
++// SECURITY RULE: every value that comes from the server (names, texts, file
++// names, paths ...) must go through esc() before it is put into an innerHTML
++// template. Otherwise a user could inject a <script> / onerror handler.
++// ===========================================================================
++
++const API_BASE = '/api';
++
++// ---------------------------------------------------------------------------
++// Session (JWT + basic user info, persisted in localStorage)
++// ---------------------------------------------------------------------------
++const session = {
++    token: localStorage.getItem('token'),
++    user: JSON.parse(localStorage.getItem('user') || 'null'),
++
++    get isLoggedIn() {
++        return Boolean(this.token && this.user);
++    },
++
++    /** True if the user's role string contains at least one of the given roles. */
++    hasAnyRole(...roles) {
++        const userRoles = (this.user && this.user.role) || '';
++        return roles.some(role => userRoles.includes(role));
++    },
++
++    /** Stores the response of /auth/login or /auth/register. */
++    start({ token, id, username, email, role }) {
++        this.token = token;
++        this.user = { id, username, email, role };
++        localStorage.setItem('token', this.token);
++        localStorage.setItem('user', JSON.stringify(this.user));
++    },
++
++    end() {
++        this.token = null;
++        this.user = null;
++        localStorage.removeItem('token');
++        localStorage.removeItem('user');
++    },
++};
++
++// ---------------------------------------------------------------------------
++// Helpers
++// ---------------------------------------------------------------------------
++const $ = (id) => document.getElementById(id);
++const value = (id) => $(id).value;
++const intValue = (id) => (value(id) ? parseInt(value(id), 10) : null);
++const formatDate = (iso) => (iso ? new Date(iso).toLocaleDateString('ru-RU') : '');
++
++/** Escapes text for safe use inside HTML content and quoted attribute values. */
++function esc(text) {
++    return String(text ?? '')
++        .replace(/&/g, '&amp;')
++        .replace(/</g, '&lt;')
++        .replace(/>/g, '&gt;')
++        .replace(/"/g, '&quot;')
++        .replace(/'/g, '&#39;');
++}
++
++/** Like esc(), and keeps line breaks of multi-line texts. */
++const escMultiline = (text) => esc(text).replace(/\r?\n/g, '<br>');
++
++function setVisible(id, visible) {
++    $(id).style.display = visible ? 'inline' : 'none';
++}
++
++function showError(elementId, message) {
++    const element = $(elementId);
++    element.textContent = message;
++    element.style.display = 'block';
++}
++
++function hideError(elementId) {
++    $(elementId).style.display = 'none';
++}
++
++/**
++ * Calls the backend and returns the parsed JSON body (or null for empty responses).
++ * Throws an Error whose message is the server's message, or `errorMessage` as a fallback.
++ *
++ * A 401 on a call that carried our token means the token expired (or the account was
++ * deleted): the session is ended and the user is sent to the login page.
++ *
++ * Options: method, body (object, sent as JSON), formData (sent as multipart),
++ *          auth (attach the JWT when logged in; default true), errorMessage.
++ */
++async function api(path, { method = 'GET', body, formData, auth = true, errorMessage = 'Ошибка запроса' } = {}) {
++    const headers = {};
++    const sendsToken = auth && Boolean(session.token);
++    if (sendsToken) {
++        headers['Authorization'] = `Bearer ${session.token}`;
++    }
++
++    let payload;
++    if (formData) {
++        payload = formData;
++    } else if (body !== undefined) {
++        headers['Content-Type'] = 'application/json';
++        payload = JSON.stringify(body);
++    }
++
++    const response = await fetch(`${API_BASE}${path}`, { method, headers, body: payload });
++
++    if (!response.ok) {
++        if (response.status === 401 && sendsToken) {
++            handleSessionExpired();
++            throw new Error('Сессия истекла. Войдите снова');
++        }
++        const error = await response.json().catch(() => ({}));
++        throw new Error(firstMessage(error) || errorMessage);
++    }
++
++    const text = await response.text();
++    return text ? JSON.parse(text) : null;
++}
++
++/** Extracts a readable message from {message} or from the validation format {errors: {field: message}}. */
++function firstMessage(error) {
++    if (error.message) return error.message;
++    if (error.errors) return Object.values(error.errors).join('\n');
++    return '';
++}
++
++function handleSessionExpired() {
++    session.end();
++    updateNavigation();
++    navigate('login');
++    showError('loginError', 'Сессия истекла. Войдите снова');
++}
++
++/** Reads the profile fields of a form whose input ids are `<prefix>FirstName`, `<prefix>Age`, ... */
++function readProfileFields(prefix, { includeGender = true } = {}) {
++    const fields = {
++        firstName: value(`${prefix}FirstName`),
++        lastName: value(`${prefix}LastName`),
++        age: intValue(`${prefix}Age`),
++        city: value(`${prefix}City`),
++        aboutMe: value(`${prefix}AboutMe`),
++    };
++    if (includeGender) {
++        fields.gender = value(`${prefix}Gender`);
++    }
++    return fields;
++}
++
++function fillProfileFields(prefix, profile, { includeGender = true } = {}) {
++    $(`${prefix}FirstName`).value = profile.firstName || '';
++    $(`${prefix}LastName`).value = profile.lastName || '';
++    $(`${prefix}Age`).value = profile.age || '';
++    $(`${prefix}City`).value = profile.city || '';
++    $(`${prefix}AboutMe`).value = profile.aboutMe || '';
++    if (includeGender) {
++        $(`${prefix}Gender`).value = profile.gender || '';
++    }
++}
++
++/** Asks for confirmation, sends DELETE, then runs `onDone`. */
++async function deleteResource(path, confirmText, onDone) {
++    if (!confirm(confirmText)) return;
++    try {
++        await api(path, { method: 'DELETE', errorMessage: 'Ошибка удаления' });
++        onDone();
++    } catch (error) {
++        alert(error.message);
++    }
++}
++
++// ---------------------------------------------------------------------------
++// Navigation
++// ---------------------------------------------------------------------------
++const PAGE_LOADERS = {
++    feed: loadProfiles,
++    news: loadNews,
++    profile: loadProfile,
++    admin: () => {
++        // Only administrators may list users; moderators just manage news.
++        const isAdmin = session.hasAnyRole('ROLE_ADMIN');
++        $('usersSection').style.display = isAdmin ? '' : 'none';
++        if (isAdmin) {
++            loadAdminUsers();
++        }
++        loadAdminNews();
++    },
++};
++
++/** Each page has its own address, so links, the back button and refresh work. Keep in sync with WebConfig.PAGE_ROUTES. */
++const ROUTES = {
++    feed: '/',
++    news: '/news',
++    login: '/login',
++    register: '/register',
++    profile: '/profile',
++    admin: '/admin',
++};
++const PAGE_BY_PATH = Object.fromEntries(Object.entries(ROUTES).map(([page, path]) => [path, page]));
++
++function pageFromLocation() {
++    const path = location.pathname.replace(/\/+$/, '') || '/';
++    return PAGE_BY_PATH[path] || 'feed';
++}
++
++/** Redirects pages the current user may not see (this is only convenience; the server enforces access). */
++function resolvePage(pageId) {
++    if ((pageId === 'profile' || pageId === 'admin') && !session.isLoggedIn) return 'login';
++    if ((pageId === 'login' || pageId === 'register') && session.isLoggedIn) return 'profile';
++    if (pageId === 'admin' && !session.hasAnyRole('ROLE_ADMIN', 'ROLE_MODERATOR')) return 'profile';
++    return pageId;
++}
++
++/** Shows a page and puts its address into the browser bar. Returns false so it can be used as `return navigate(...)` in links. */
++function navigate(pageId, { replace = false } = {}) {
++    const target = resolvePage(pageId);
++    const path = ROUTES[target];
++    if (location.pathname !== path) {
++        history[replace ? 'replaceState' : 'pushState']({}, '', path);
++    }
++    showPage(target);
++    return false;
++}
++
++window.addEventListener('popstate', () => navigate(pageFromLocation(), { replace: true }));
++
++document.addEventListener('DOMContentLoaded', () => {
++    updateNavigation();
++    navigate(pageFromLocation(), { replace: true });
++});
++
++function showPage(pageId) {
++    document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
++    const page = $(`page-${pageId}`);
++    if (page) {
++        page.classList.add('active');
++    }
++
++    const loadPageData = PAGE_LOADERS[pageId];
++    if (loadPageData) {
++        loadPageData();
++    }
++}
++
++function updateNavigation() {
++    const loggedIn = session.isLoggedIn;
++    setVisible('navLogin', !loggedIn);
++    setVisible('navRegister', !loggedIn);
++    setVisible('navProfile', loggedIn);
++    setVisible('navLogout', loggedIn);
++    setVisible('navAdmin', loggedIn && session.hasAnyRole('ROLE_ADMIN', 'ROLE_MODERATOR'));
++}
++
++// ---------------------------------------------------------------------------
++// Auth
++// ---------------------------------------------------------------------------
++async function handleLogin(event) {
++    event.preventDefault();
++
++    try {
++        const data = await api('/auth/login', {
++            method: 'POST',
++            auth: false,
++            errorMessage: 'Ошибка входа',
++            body: { username: value('loginUsername'), password: value('loginPassword') },
++        });
++
++        session.start(data);
++        updateNavigation();
++        navigate('profile');
++        hideError('loginError');
++    } catch (error) {
++        showError('loginError', error.message);
++    }
++}
++
++async function handleRegister(event) {
++    event.preventDefault();
++
++    try {
++        const data = await api('/auth/register', {
++            method: 'POST',
++            auth: false,
++            errorMessage: 'Ошибка регистрации',
++            body: {
++                username: value('regUsername'),
++                email: value('regEmail'),
++                password: value('regPassword'),
++                ...readProfileFields('reg'),
++            },
++        });
++
++        session.start(data);
++        updateNavigation();
++        navigate('profile');
++        hideError('registerError');
++    } catch (error) {
++        showError('registerError', error.message);
++    }
++}
++
++function logout() {
++    session.end();
++    updateNavigation();
++    navigate('feed');
++}
++
++// ---------------------------------------------------------------------------
++// Profiles feed (public)
++// ---------------------------------------------------------------------------
++async function loadProfiles() {
++    try {
++        const profiles = await api('/public/profiles', { auth: false });
++        renderProfiles(profiles);
++    } catch (error) {
++        console.error('Error loading profiles:', error);
++    }
++}
++
++function renderProfiles(profiles) {
++    $('profilesGrid').innerHTML = profiles.map(profile => `
++        <div class="profile-card-feed">
++            <div class="profile-card-avatar">
++                ${profile.avatarPath
++                    ? `<img src="${esc(profile.avatarPath)}" alt="${esc(profile.firstName || 'avatar')}">`
++                    : '👤'}
++            </div>
++            <div class="profile-card-body">
++                <h3>${esc(profile.firstName)} ${esc(profile.lastName)}</h3>
++                <div class="profile-meta">
++                    ${profile.age ? `${esc(profile.age)} лет` : ''}
++                    ${profile.city ? `• ${esc(profile.city)}` : ''}
++                    ${profile.gender ? `• ${profile.gender === 'male' ? '♂' : '♀'}` : ''}
++                </div>
++                <p class="profile-about">${profile.aboutMe ? escMultiline(profile.aboutMe) : 'Пользователь пока ничего не рассказал о себе.'}</p>
++            </div>
++        </div>
++    `).join('');
++}
++
++// ---------------------------------------------------------------------------
++// Own profile page
++// ---------------------------------------------------------------------------
++async function loadProfile() {
++    if (!session.token) return;
++
++    try {
++        const profile = await api('/user/profile', { errorMessage: 'Ошибка загрузки профиля' });
++        renderProfile(profile);
++        loadUserFiles();
++    } catch (error) {
++        console.error('Error loading profile:', error);
++    }
++}
++
++function renderProfile(profile) {
++    $('profileName').textContent =
++        `${profile.firstName || ''} ${profile.lastName || ''}`.trim() || profile.username;
++    $('profileEmail').textContent = profile.email;
++    $('profileVisits').textContent = profile.visitCount || 0;
++    $('profileCreated').textContent = formatDate(profile.createdAt);
++
++    $('profileAvatar').innerHTML = profile.avatarPath
++        ? `<img src="${esc(profile.avatarPath)}" alt="avatar">`
++        : '👤';
++
++    fillProfileFields('edit', profile);
++}
++
++async function handleProfileUpdate(event) {
++    event.preventDefault();
++
++    try {
++        await api('/user/profile', {
++            method: 'PUT',
++            body: readProfileFields('edit'),
++            errorMessage: 'Ошибка обновления',
++        });
++        alert('Профиль обновлён!');
++        loadProfile();
++    } catch (error) {
++        alert(error.message);
++    }
++}
++
++async function handleAvatarUpload(event) {
++    event.preventDefault();
++
++    const formData = new FormData();
++    formData.append('file', $('avatarFile').files[0]);
++
++    try {
++        await api('/user/avatar', { method: 'POST', formData, errorMessage: 'Ошибка загрузки' });
++        alert('Аватар загружен!');
++        loadProfile();
++    } catch (error) {
++        alert(error.message);
++    }
++}
++
++// ---------------------------------------------------------------------------
++// Own files
++// ---------------------------------------------------------------------------
++async function handleFileUpload(event) {
++    event.preventDefault();
++
++    const formData = new FormData();
++    for (const file of $('fileInput').files) {
++        formData.append('file', file);
++    }
++
++    try {
++        await api('/user/files', { method: 'POST', formData, errorMessage: 'Ошибка загрузки' });
++        alert('Файлы загружены!');
++        loadUserFiles();
++    } catch (error) {
++        alert(error.message);
++    }
++}
++
++async function loadUserFiles() {
++    try {
++        const files = await api('/user/files');
++        renderFiles(files);
++    } catch (error) {
++        console.error('Error loading files:', error);
++    }
++}
++
++function renderFiles(files) {
++    $('filesList').innerHTML = files.map(file => `
++        <div class="file-item">
++            <a href="${esc(file.filePath)}" target="_blank" rel="noopener noreferrer">${esc(file.fileName)}</a>
++            <button class="btn btn-danger btn-sm" onclick="deleteFile(${Number(file.id)})">Удалить</button>
++        </div>
++    `).join('') || '<p style="color:#a0aec0">Нет загруженных файлов</p>';
++}
++
++function deleteFile(fileId) {
++    // The avatar is stored as a file too, so refresh the profile (and its avatar) as well.
++    return deleteResource(`/user/files/${fileId}`, 'Удалить файл?', loadProfile);
++}
++
++// ---------------------------------------------------------------------------
++// News (public list)
++// ---------------------------------------------------------------------------
++async function loadNews() {
++    try {
++        const news = await api('/news', { auth: false });
++        renderNews(news);
++    } catch (error) {
++        console.error('Error loading news:', error);
++    }
++}
++
++function renderNews(news) {
++    $('newsList').innerHTML = news.map(item => `
++        <div class="news-card">
++            <h3>${esc(item.title)}</h3>
++            <div class="news-meta">
++                ${item.author ? `Автор: ${esc(item.author.firstName)} ${esc(item.author.lastName || '')}` : ''}
++                • ${formatDate(item.createdAt)}
++            </div>
++            <div class="news-content">${escMultiline(item.content)}</div>
++        </div>
++    `).join('') || '<p style="color:#a0aec0">Новостей пока нет</p>';
++}
++
++// ---------------------------------------------------------------------------
++// Admin: users
++// ---------------------------------------------------------------------------
++async function loadAdminUsers() {
++    try {
++        const users = await api('/admin/users');
++        renderAdminUsers(users);
++    } catch (error) {
++        console.error('Error loading users:', error);
++    }
++}
++
++function renderAdminUsers(users) {
++    const currentUserId = session.user && session.user.id;
++
++    $('usersTableBody').innerHTML = users.map(user => `
++        <tr>
++            <td>${Number(user.id)}</td>
++            <td>${esc(user.username)}</td>
++            <td>${esc(user.email)}</td>
++            <td>${esc(user.firstName)} ${esc(user.lastName)}</td>
++            <td>${esc((user.roles || []).join(', '))}</td>
++            <td>${Number(user.visitCount || 0)}</td>
++            <td>
++                <button class="btn btn-primary btn-sm" onclick="editUser(${Number(user.id)})">Изменить</button>
++                ${user.id === currentUserId
++                    ? ''
++                    : `<button class="btn btn-danger btn-sm" onclick="deleteUser(${Number(user.id)})">Удалить</button>`}
++            </td>
++        </tr>
++    `).join('');
++}
++
++async function editUser(userId) {
++    try {
++        const user = await api(`/admin/users/${userId}`, { errorMessage: 'Ошибка загрузки данных пользователя' });
++        const isSelf = Boolean(session.user) && user.id === session.user.id;
++
++        $('editUserId').value = user.id;
++        fillProfileFields('adminEdit', user, { includeGender: false });
++
++        document.querySelectorAll('.checkbox-group input[type="checkbox"]').forEach(checkbox => {
++            checkbox.checked = Boolean(user.roles && user.roles.includes(checkbox.value));
++            // An admin must not be able to remove their own admin role (the server enforces it too).
++            checkbox.disabled = isSelf && checkbox.value === 'ROLE_ADMIN';
++        });
++
++        $('editUserModal').style.display = 'flex';
++    } catch (error) {
++        alert(error.message);
++    }
++}
++
++function closeModal() {
++    $('editUserModal').style.display = 'none';
++}
++
++async function handleEditUser(event) {
++    event.preventDefault();
++
++    const roles = [...document.querySelectorAll('.checkbox-group input[type="checkbox"]:checked')]
++        .map(checkbox => checkbox.value);
++
++    if (roles.length === 0) {
++        alert('Выберите хотя бы одну роль');
++        return;
++    }
++
++    try {
++        await api(`/admin/users/${value('editUserId')}`, {
++            method: 'PUT',
++            body: { ...readProfileFields('adminEdit', { includeGender: false }), roles },
++            errorMessage: 'Ошибка обновления',
++        });
++        closeModal();
++        loadAdminUsers();
++        alert('Пользователь обновлён!');
++    } catch (error) {
++        alert(error.message);
++    }
++}
++
++function deleteUser(userId) {
++    return deleteResource(`/admin/users/${userId}`, 'Удалить пользователя?', loadAdminUsers);
++}
++
++// ---------------------------------------------------------------------------
++// Admin: news
++// ---------------------------------------------------------------------------
++/** News items currently shown in the admin list, so "edit" can look them up by id. */
++let adminNewsById = new Map();
++
++async function loadAdminNews() {
++    try {
++        const news = await api('/news');
++        renderAdminNews(news);
++    } catch (error) {
++        console.error('Error loading admin news:', error);
++    }
++}
++
++function renderAdminNews(news) {
++    adminNewsById = new Map(news.map(item => [item.id, item]));
++
++    $('adminNewsList').innerHTML = news.map(item => `
++        <div class="admin-news-item">
++            <div>
++                <strong>${esc(item.title)}</strong>
++                <br><small style="color:#a0aec0">${formatDate(item.createdAt)}</small>
++            </div>
++            <div class="admin-news-actions">
++                <button class="btn btn-primary btn-sm" onclick="editNews(${Number(item.id)})">Изменить</button>
++                <button class="btn btn-danger btn-sm" onclick="deleteNews(${Number(item.id)})">Удалить</button>
++            </div>
++        </div>
++    `).join('');
++}
++
++function openNewsForm({ id = '', title = '', content = '' } = {}) {
++    $('newsFormContainer').style.display = 'block';
++    $('newsId').value = id;
++    $('newsTitle').value = title;
++    $('newsContent').value = content;
++}
++
++function showNewsForm() {
++    openNewsForm();
++}
++
++function hideNewsForm() {
++    $('newsFormContainer').style.display = 'none';
++}
++
++function editNews(id) {
++    const item = adminNewsById.get(id);
++    if (item) {
++        openNewsForm({ id: item.id, title: item.title, content: item.content || '' });
++    }
++}
++
++async function handleNewsSubmit(event) {
++    event.preventDefault();
++
++    const newsId = value('newsId');
++    const isEdit = Boolean(newsId);
++
++    try {
++        await api(isEdit ? `/news/${newsId}` : '/news', {
++            method: isEdit ? 'PUT' : 'POST',
++            body: { title: value('newsTitle'), content: value('newsContent') },
++            errorMessage: 'Ошибка сохранения',
++        });
++        hideNewsForm();
++        loadAdminNews();
++        loadNews();
++    } catch (error) {
++        alert(error.message);
++    }
++}
++
++function deleteNews(newsId) {
++    return deleteResource(`/news/${newsId}`, 'Удалить новость?', () => {
++        loadAdminNews();
++        loadNews();
++    });
++}
+Index: dating-app/out/production/resources/static/index.html
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/dating-app/out/production/resources/static/index.html b/dating-app/out/production/resources/static/index.html
+new file mode 100644
+--- /dev/null	(date 1797854461201)
++++ b/dating-app/out/production/resources/static/index.html	(date 1797854461201)
+@@ -0,0 +1,323 @@
++<!DOCTYPE html>
++<html lang="ru">
++<head>
++    <meta charset="UTF-8">
++    <meta name="viewport" content="width=device-width, initial-scale=1.0">
++    <title>DatingApp - Найди свою половинку</title>
++    <link rel="stylesheet" href="/css/style.css">
++    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
++</head>
++<body>
++    <div id="app">
++        <!-- Navigation -->
++        <nav id="navbar" class="navbar">
++            <div class="nav-container">
++                <a href="/" class="nav-logo" onclick="return navigate('feed')">💕 DatingApp</a>
++                <div class="nav-links" id="navLinks">
++                    <a href="/" onclick="return navigate('feed')">Анкеты</a>
++                    <a href="/news" onclick="return navigate('news')">Новости</a>
++                    <a href="/profile" id="navProfile" onclick="return navigate('profile')" style="display:none">Мой кабинет</a>
++                    <a href="/admin" id="navAdmin" onclick="return navigate('admin')" style="display:none">Админ-панель</a>
++                    <a href="/" id="navLogout" onclick="logout(); return false;" style="display:none">Выйти</a>
++                    <a href="/login" id="navLogin" onclick="return navigate('login')">Войти</a>
++                    <a href="/register" id="navRegister" onclick="return navigate('register')" class="btn-nav">Регистрация</a>
++                </div>
++            </div>
++        </nav>
++
++        <!-- Main Content -->
++        <main class="main-content">
++            <!-- Feed Page -->
++            <section id="page-feed" class="page active">
++                <div class="container">
++                    <h1 class="page-title">Анкеты пользователей</h1>
++                    <p class="page-subtitle">Найдите свою вторую половинку среди зарегистрированных пользователей</p>
++                    <div id="profilesGrid" class="profiles-grid">
++                        <!-- Profiles will be loaded here -->
++                    </div>
++                </div>
++            </section>
++
++            <!-- News Page -->
++            <section id="page-news" class="page">
++                <div class="container">
++                    <h1 class="page-title">Новости</h1>
++                    <div id="newsList" class="news-list">
++                        <!-- News will be loaded here -->
++                    </div>
++                </div>
++            </section>
++
++            <!-- Login Page -->
++            <section id="page-login" class="page">
++                <div class="container">
++                    <div class="auth-card">
++                        <h2>Вход в аккаунт</h2>
++                        <form id="loginForm" onsubmit="handleLogin(event)">
++                            <div class="form-group">
++                                <label>Имя пользователя</label>
++                                <input type="text" id="loginUsername" required placeholder="Введите имя пользователя">
++                            </div>
++                            <div class="form-group">
++                                <label>Пароль</label>
++                                <input type="password" id="loginPassword" required placeholder="Введите пароль">
++                            </div>
++                            <div id="loginError" class="error-message" style="display:none"></div>
++                            <button type="submit" class="btn btn-primary btn-full">Войти</button>
++                        </form>
++                        <p class="auth-link">Нет аккаунта? <a href="/register" onclick="return navigate('register')">Зарегистрируйтесь</a></p>
++                    </div>
++                </div>
++            </section>
++
++            <!-- Register Page -->
++            <section id="page-register" class="page">
++                <div class="container">
++                    <div class="auth-card">
++                        <h2>Регистрация</h2>
++                        <form id="registerForm" onsubmit="handleRegister(event)">
++                            <div class="form-row">
++                                <div class="form-group">
++                                    <label>Имя пользователя *</label>
++                                    <input type="text" id="regUsername" required placeholder="Придумайте логин">
++                                </div>
++                                <div class="form-group">
++                                    <label>Email *</label>
++                                    <input type="email" id="regEmail" required placeholder="your@email.com">
++                                </div>
++                            </div>
++                            <div class="form-group">
++                                <label>Пароль *</label>
++                                <input type="password" id="regPassword" required minlength="6" placeholder="Минимум 6 символов">
++                            </div>
++                            <div class="form-row">
++                                <div class="form-group">
++                                    <label>Имя</label>
++                                    <input type="text" id="regFirstName" placeholder="Ваше имя">
++                                </div>
++                                <div class="form-group">
++                                    <label>Фамилия</label>
++                                    <input type="text" id="regLastName" placeholder="Ваша фамилия">
++                                </div>
++                            </div>
++                            <div class="form-row">
++                                <div class="form-group">
++                                    <label>Возраст</label>
++                                    <input type="number" id="regAge" min="18" max="100" placeholder="Ваш возраст">
++                                </div>
++                                <div class="form-group">
++                                    <label>Пол</label>
++                                    <select id="regGender">
++                                        <option value="">Выберите</option>
++                                        <option value="male">Мужской</option>
++                                        <option value="female">Женский</option>
++                                    </select>
++                                </div>
++                            </div>
++                            <div class="form-group">
++                                <label>Город</label>
++                                <input type="text" id="regCity" placeholder="Ваш город">
++                            </div>
++                            <div class="form-group">
++                                <label>О себе</label>
++                                <textarea id="regAboutMe" rows="3" placeholder="Расскажите о себе..."></textarea>
++                            </div>
++                            <div id="registerError" class="error-message" style="display:none"></div>
++                            <button type="submit" class="btn btn-primary btn-full">Зарегистрироваться</button>
++                        </form>
++                        <p class="auth-link">Уже есть аккаунт? <a href="/login" onclick="return navigate('login')">Войдите</a></p>
++                    </div>
++                </div>
++            </section>
++
++            <!-- Profile Page -->
++            <section id="page-profile" class="page">
++                <div class="container">
++                    <div class="profile-card">
++                        <div class="profile-header">
++                            <div class="profile-avatar" id="profileAvatar">
++                                <span class="avatar-placeholder">👤</span>
++                            </div>
++                            <div class="profile-info">
++                                <h2 id="profileName">Имя пользователя</h2>
++                                <p id="profileEmail" class="text-muted"></p>
++                                <div class="profile-stats">
++                                    <span class="stat">🔢 Входов: <strong id="profileVisits">0</strong></span>
++                                    <span class="stat">📅 Регистрация: <strong id="profileCreated"></strong></span>
++                                </div>
++                            </div>
++                        </div>
++
++                        <div class="profile-section">
++                            <h3>Редактировать профиль</h3>
++                            <form id="profileForm" onsubmit="handleProfileUpdate(event)">
++                                <div class="form-row">
++                                    <div class="form-group">
++                                        <label>Имя</label>
++                                        <input type="text" id="editFirstName">
++                                    </div>
++                                    <div class="form-group">
++                                        <label>Фамилия</label>
++                                        <input type="text" id="editLastName">
++                                    </div>
++                                </div>
++                                <div class="form-row">
++                                    <div class="form-group">
++                                        <label>Возраст</label>
++                                        <input type="number" id="editAge" min="18" max="100">
++                                    </div>
++                                    <div class="form-group">
++                                        <label>Пол</label>
++                                        <select id="editGender">
++                                            <option value="">Выберите</option>
++                                            <option value="male">Мужской</option>
++                                            <option value="female">Женский</option>
++                                        </select>
++                                    </div>
++                                </div>
++                                <div class="form-group">
++                                    <label>Город</label>
++                                    <input type="text" id="editCity">
++                                </div>
++                                <div class="form-group">
++                                    <label>О себе</label>
++                                    <textarea id="editAboutMe" rows="3"></textarea>
++                                </div>
++                                <button type="submit" class="btn btn-primary">Сохранить изменения</button>
++                            </form>
++                        </div>
++
++                        <div class="profile-section">
++                            <h3>Загрузить аватар</h3>
++                            <form id="avatarForm" onsubmit="handleAvatarUpload(event)">
++                                <input type="file" id="avatarFile" accept="image/*" required>
++                                <button type="submit" class="btn btn-secondary">Загрузить аватар</button>
++                            </form>
++                        </div>
++
++                        <div class="profile-section">
++                            <h3>Мои файлы</h3>
++                            <form id="fileUploadForm" onsubmit="handleFileUpload(event)">
++                                <input type="file" id="fileInput" multiple>
++                                <button type="submit" class="btn btn-secondary">Загрузить файлы</button>
++                            </form>
++                            <div id="filesList" class="files-list">
++                                <!-- Files will be loaded here -->
++                            </div>
++                        </div>
++                    </div>
++                </div>
++            </section>
++
++            <!-- Admin Page -->
++            <section id="page-admin" class="page">
++                <div class="container">
++                    <h1 class="page-title">Панель администратора</h1>
++                    
++                    <!-- Users Management -->
++                    <div class="admin-section" id="usersSection">
++                        <h2>Управление пользователями</h2>
++                        <div class="table-responsive">
++                            <table class="admin-table" id="usersTable">
++                                <thead>
++                                    <tr>
++                                        <th>ID</th>
++                                        <th>Имя пользователя</th>
++                                        <th>Email</th>
++                                        <th>Имя</th>
++                                        <th>Роль</th>
++                                        <th>Посещений</th>
++                                        <th>Действия</th>
++                                    </tr>
++                                </thead>
++                                <tbody id="usersTableBody">
++                                    <!-- Users will be loaded here -->
++                                </tbody>
++                            </table>
++                        </div>
++                    </div>
++
++                    <!-- News Management -->
++                    <div class="admin-section">
++                        <h2>Управление новостями</h2>
++                        <button class="btn btn-primary" onclick="showNewsForm()">+ Добавить новость</button>
++                        <div id="newsFormContainer" style="display:none" class="admin-form">
++                            <form id="newsForm" onsubmit="handleNewsSubmit(event)">
++                                <input type="hidden" id="newsId">
++                                <div class="form-group">
++                                    <label>Заголовок</label>
++                                    <input type="text" id="newsTitle" required>
++                                </div>
++                                <div class="form-group">
++                                    <label>Содержание</label>
++                                    <textarea id="newsContent" rows="5" required></textarea>
++                                </div>
++                                <div class="form-actions">
++                                    <button type="submit" class="btn btn-primary">Сохранить</button>
++                                    <button type="button" class="btn btn-secondary" onclick="hideNewsForm()">Отмена</button>
++                                </div>
++                            </form>
++                        </div>
++                        <div id="adminNewsList" class="admin-news-list">
++                            <!-- News will be loaded here -->
++                        </div>
++                    </div>
++                </div>
++            </section>
++
++            <!-- User Edit Modal -->
++            <div id="editUserModal" class="modal" style="display:none">
++                <div class="modal-content">
++                    <span class="close" onclick="closeModal()">&times;</span>
++                    <h2>Редактировать пользователя</h2>
++                    <form id="editUserForm" onsubmit="handleEditUser(event)">
++                        <input type="hidden" id="editUserId">
++                        <div class="form-row">
++                            <div class="form-group">
++                                <label>Имя</label>
++                                <input type="text" id="adminEditFirstName">
++                            </div>
++                            <div class="form-group">
++                                <label>Фамилия</label>
++                                <input type="text" id="adminEditLastName">
++                            </div>
++                        </div>
++                        <div class="form-row">
++                            <div class="form-group">
++                                <label>Возраст</label>
++                                <input type="number" id="adminEditAge" min="18" max="100">
++                            </div>
++                            <div class="form-group">
++                                <label>Город</label>
++                                <input type="text" id="adminEditCity">
++                            </div>
++                        </div>
++                        <div class="form-group">
++                            <label>О себе</label>
++                            <textarea id="adminEditAboutMe" rows="3"></textarea>
++                        </div>
++                        <div class="form-group">
++                            <label>Роли</label>
++                            <div class="checkbox-group">
++                                <label><input type="checkbox" value="ROLE_USER"> Пользователь</label>
++                                <label><input type="checkbox" value="ROLE_MODERATOR"> Модератор</label>
++                                <label><input type="checkbox" value="ROLE_ADMIN"> Администратор</label>
++                            </div>
++                        </div>
++                        <button type="submit" class="btn btn-primary">Сохранить</button>
++                    </form>
++                </div>
++            </div>
++        </main>
++
++        <!-- Footer -->
++        <footer class="footer">
++            <div class="container">
++                <p>&copy; 2024 DatingApp. Все права защищены.</p>
++            </div>
++        </footer>
++    </div>
++
++    <script src="/js/app.js"></script>
++</body>
++</html>
+Index: dating-app/out/production/resources/schema.sql
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/dating-app/out/production/resources/schema.sql b/dating-app/out/production/resources/schema.sql
+new file mode 100644
+--- /dev/null	(date 1797853348767)
++++ b/dating-app/out/production/resources/schema.sql	(date 1797853348767)
+@@ -0,0 +1,60 @@
++-- Создание базы данных
++-- CREATE DATABASE dating_app;
++
++-- Таблица ролей
++CREATE TABLE IF NOT EXISTS roles (
++    id BIGSERIAL PRIMARY KEY,
++    name VARCHAR(50) UNIQUE NOT NULL
++);
++
++-- Таблица пользователей
++CREATE TABLE IF NOT EXISTS users (
++    id BIGSERIAL PRIMARY KEY,
++    username VARCHAR(50) UNIQUE NOT NULL,
++    password VARCHAR(255) NOT NULL,
++    email VARCHAR(100) UNIQUE NOT NULL,
++    first_name VARCHAR(100),
++    last_name VARCHAR(100),
++    age INTEGER,
++    gender VARCHAR(20),
++    city VARCHAR(100),
++    about_me TEXT,
++    avatar_path VARCHAR(500),
++    visit_count INTEGER DEFAULT 0,
++    last_visit TIMESTAMP,
++    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
++);
++
++-- Таблица связи пользователей и ролей
++CREATE TABLE IF NOT EXISTS user_roles (
++    user_id BIGINT REFERENCES users(id) ON DELETE CASCADE,
++    role_id BIGINT REFERENCES roles(id) ON DELETE CASCADE,
++    PRIMARY KEY (user_id, role_id)
++);
++
++-- Таблица новостей
++CREATE TABLE IF NOT EXISTS news (
++    id BIGSERIAL PRIMARY KEY,
++    title VARCHAR(255) NOT NULL,
++    content TEXT,
++    image_path VARCHAR(500),
++    author_id BIGINT REFERENCES users(id) ON DELETE SET NULL,
++    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
++    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
++);
++
++-- Таблица файлов
++CREATE TABLE IF NOT EXISTS files (
++    id BIGSERIAL PRIMARY KEY,
++    file_name VARCHAR(255) NOT NULL,
++    file_path VARCHAR(500) NOT NULL,
++    file_type VARCHAR(100),
++    file_size BIGINT,
++    user_id BIGINT REFERENCES users(id) ON DELETE CASCADE,
++    uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
++);
++
++-- Вставка ролей
++INSERT INTO roles (name) VALUES ('ROLE_USER') ON CONFLICT DO NOTHING;
++INSERT INTO roles (name) VALUES ('ROLE_MODERATOR') ON CONFLICT DO NOTHING;
++INSERT INTO roles (name) VALUES ('ROLE_ADMIN') ON CONFLICT DO NOTHING;
+Index: dating-app/out/production/resources/application.yml
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/dating-app/out/production/resources/application.yml b/dating-app/out/production/resources/application.yml
+new file mode 100644
+--- /dev/null	(date 1797856206648)
++++ b/dating-app/out/production/resources/application.yml	(date 1797856206648)
+@@ -0,0 +1,41 @@
++server:
++  port: 8080
++  servlet:
++    session:
++      timeout: 30m
++
++spring:
++  datasource:
++    # Defaults match the local setup from the README; override with environment variables elsewhere.
++    url: ${DB_URL:jdbc:postgresql://localhost:5432/postgres}
++    username: ${DB_USERNAME:postgres}
++    password: ${DB_PASSWORD:babah}
++    driver-class-name: org.postgresql.Driver
++
++  jpa:
++    hibernate:
++      ddl-auto: update
++    show-sql: ${SHOW_SQL:false}
++    properties:
++      hibernate:
++        dialect: org.hibernate.dialect.PostgreSQLDialect
++        format_sql: true
++
++  servlet:
++    multipart:
++      max-file-size: 10MB
++      max-request-size: 50MB
++
++  jackson:
++    default-property-inclusion: non_null
++
++app:
++  jwt:
++    # No default on purpose: set JWT_SECRET (32+ characters). If empty, a random key is generated at startup.
++    secret: ${JWT_SECRET:}
++    expiration: 86400000 # 24 hours in milliseconds
++  admin:
++    # Password of the built-in "admin" account. If empty, a random one is generated and logged once.
++    password: ${ADMIN_PASSWORD:}
++  upload:
++    dir: uploads
