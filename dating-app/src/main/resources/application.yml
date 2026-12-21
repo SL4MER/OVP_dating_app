@@ -7,9 +7,9 @@ server:
 spring:
   datasource:
     # Defaults match the local setup from the README; override with environment variables elsewhere.
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/dating_app}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/postgres}
     username: ${DB_USERNAME:postgres}
-    password: ${DB_PASSWORD:postgres}
+    password: ${DB_PASSWORD:babah}
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -27,8 +27,6 @@ spring:
       max-request-size: 50MB
 
   jackson:
-    serialization:
-      write-dates-as-timestamps: false
     default-property-inclusion: non_null
 
 app:
