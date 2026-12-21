@@ -12,15 +12,15 @@
         <!-- Navigation -->
         <nav id="navbar" class="navbar">
             <div class="nav-container">
-                <a href="#" class="nav-logo" onclick="showPage('feed')">💕 DatingApp</a>
+                <a href="/" class="nav-logo" onclick="return navigate('feed')">💕 DatingApp</a>
                 <div class="nav-links" id="navLinks">
-                    <a href="#" onclick="showPage('feed')">Анкеты</a>
-                    <a href="#" onclick="showPage('news')">Новости</a>
-                    <a href="#" id="navProfile" onclick="showPage('profile')" style="display:none">Мой кабинет</a>
-                    <a href="#" id="navAdmin" onclick="showPage('admin')" style="display:none">Админ-панель</a>
-                    <a href="#" id="navLogout" onclick="logout()" style="display:none">Выйти</a>
-                    <a href="#" id="navLogin" onclick="showPage('login')">Войти</a>
-                    <a href="#" id="navRegister" onclick="showPage('register')" class="btn-nav">Регистрация</a>
+                    <a href="/" onclick="return navigate('feed')">Анкеты</a>
+                    <a href="/news" onclick="return navigate('news')">Новости</a>
+                    <a href="/profile" id="navProfile" onclick="return navigate('profile')" style="display:none">Мой кабинет</a>
+                    <a href="/admin" id="navAdmin" onclick="return navigate('admin')" style="display:none">Админ-панель</a>
+                    <a href="/" id="navLogout" onclick="logout(); return false;" style="display:none">Выйти</a>
+                    <a href="/login" id="navLogin" onclick="return navigate('login')">Войти</a>
+                    <a href="/register" id="navRegister" onclick="return navigate('register')" class="btn-nav">Регистрация</a>
                 </div>
             </div>
         </nav>
@@ -65,7 +65,7 @@
                             <div id="loginError" class="error-message" style="display:none"></div>
                             <button type="submit" class="btn btn-primary btn-full">Войти</button>
                         </form>
-                        <p class="auth-link">Нет аккаунта? <a href="#" onclick="showPage('register')">Зарегистрируйтесь</a></p>
+                        <p class="auth-link">Нет аккаунта? <a href="/register" onclick="return navigate('register')">Зарегистрируйтесь</a></p>
                     </div>
                 </div>
             </section>
@@ -125,7 +125,7 @@
                             <div id="registerError" class="error-message" style="display:none"></div>
                             <button type="submit" class="btn btn-primary btn-full">Зарегистрироваться</button>
                         </form>
-                        <p class="auth-link">Уже есть аккаунт? <a href="#" onclick="showPage('login')">Войдите</a></p>
+                        <p class="auth-link">Уже есть аккаунт? <a href="/login" onclick="return navigate('login')">Войдите</a></p>
                     </div>
                 </div>
             </section>
