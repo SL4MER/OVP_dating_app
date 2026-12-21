@@ -66,7 +66,11 @@ function esc(text) {
 const escMultiline = (text) => esc(text).replace(/\r?\n/g, '<br>');
 
 function setVisible(id, visible) {
-    $(id).style.display = visible ? 'inline' : 'none';
+    const element = $(id);
+    // A missing element (for example removed from index.html) must not break the whole page.
+    if (element) {
+        element.style.display = visible ? 'inline' : 'none';
+    }
 }
 
 function showError(elementId, message) {
