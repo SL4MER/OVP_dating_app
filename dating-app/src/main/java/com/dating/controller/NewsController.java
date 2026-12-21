@@ -37,7 +37,7 @@ public class NewsController {
     }
 
     @GetMapping("/{id}")
-    public NewsDto getNewsById(@PathVariable Long id) {
+    public NewsDto getNewsById(@PathVariable("id") Long id) {
         return newsService.getNewsById(id);
     }
 
@@ -49,19 +49,19 @@ public class NewsController {
 
     @PutMapping("/{id}")
     @ModeratorOrAdmin
-    public NewsDto updateNews(@PathVariable Long id, @Valid @RequestBody NewsRequest request) {
+    public NewsDto updateNews(@PathVariable("id") Long id, @Valid @RequestBody NewsRequest request) {
         return newsService.updateNews(id, request);
     }
 
     @DeleteMapping("/{id}")
     @ModeratorOrAdmin
-    public void deleteNews(@PathVariable Long id) {
+    public void deleteNews(@PathVariable("id") Long id) {
         newsService.deleteNews(id);
     }
 
     @PostMapping("/{id}/image")
     @ModeratorOrAdmin
-    public UploadResponse uploadNewsImage(@PathVariable Long id,
+    public UploadResponse uploadNewsImage(@PathVariable("id") Long id,
                                           @RequestParam("file") MultipartFile file,
                                           Authentication authentication) {
         newsService.getNewsById(id); // 404 before anything is written to disk

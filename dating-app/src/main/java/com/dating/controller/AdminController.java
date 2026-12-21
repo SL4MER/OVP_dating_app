@@ -31,25 +31,25 @@ public class AdminController {
     }
 
     @GetMapping("/users/{id}")
-    public UserDto getUserById(@PathVariable Long id) {
+    public UserDto getUserById(@PathVariable("id") Long id) {
         return userService.getUserById(id);
     }
 
     @PutMapping("/users/{id}")
-    public UserDto updateUser(@PathVariable Long id,
+    public UserDto updateUser(@PathVariable("id") Long id,
                               @Valid @RequestBody AdminUserUpdateRequest request,
                               Authentication authentication) {
         return userService.adminUpdateUser(id, request, authentication.getName());
     }
 
     @DeleteMapping("/users/{id}")
-    public void deleteUser(@PathVariable Long id, Authentication authentication) {
+    public void deleteUser(@PathVariable("id") Long id, Authentication authentication) {
         userService.deleteUser(id, authentication.getName());
     }
 
     /** Same behaviour as {@link #updateUser}; kept as a separate endpoint for API compatibility. */
     @PutMapping("/users/{id}/roles")
-    public UserDto assignRoles(@PathVariable Long id,
+    public UserDto assignRoles(@PathVariable("id") Long id,
                                @Valid @RequestBody AdminUserUpdateRequest request,
                                Authentication authentication) {
         return userService.adminUpdateUser(id, request, authentication.getName());

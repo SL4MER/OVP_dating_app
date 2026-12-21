@@ -15,7 +15,7 @@ public class WebConfig implements WebMvcConfigurer {
      * Opening or refreshing any of them returns index.html; app.js then shows the right page.
      * Keep in sync with ROUTES in app.js.
      */
-    public static final String[] PAGE_ROUTES = {"/news", "/login", "/register", "/profile", "/admin"};
+    public static final String[] PAGE_ROUTES = {"/news", "/login", "/register", "/profile", "/admin", "/moderator"};
 
     @Value("${app.upload.dir}")
     private String uploadDir;

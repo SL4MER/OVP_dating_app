@@ -58,7 +58,7 @@ public class UserController {
     }
 
     @DeleteMapping("/files/{fileId}")
-    public void deleteFile(@PathVariable Long fileId, Authentication authentication) {
+    public void deleteFile(@PathVariable("fileId") Long fileId, Authentication authentication) {
         fileService.deleteFile(fileId, authentication.getName());
     }
 }
