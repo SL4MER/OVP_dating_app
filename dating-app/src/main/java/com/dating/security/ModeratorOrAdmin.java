@@ -8,7 +8,7 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/** Restricts a controller method (or class) to users with the MODERATOR or ADMIN role. */
+/** Ограничивает доступ к методу контроллера (или ко всему классу) пользователями с ролью MODERATOR или ADMIN. */
 @Target({ElementType.METHOD, ElementType.TYPE})
 @Retention(RetentionPolicy.RUNTIME)
 @Documented

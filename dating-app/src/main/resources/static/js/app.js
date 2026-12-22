@@ -51,6 +51,9 @@ const $ = (id) => document.getElementById(id);
 const value = (id) => $(id).value;
 const intValue = (id) => (value(id) ? parseInt(value(id), 10) : null);
 const formatDate = (iso) => (iso ? new Date(iso).toLocaleDateString('ru-RU') : '');
+const formatDateTime = (iso) => (iso
+    ? new Date(iso).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+    : '');
 
 /** Escapes text for safe use inside HTML content and quoted attribute values. */
 function esc(text) {
@@ -146,7 +149,8 @@ function readProfileFields(prefix, { includeGender = true } = {}) {
         city: value(`${prefix}City`),
         aboutMe: value(`${prefix}AboutMe`),
     };
-    if (includeGender) {
+    // Gender is chosen from a fixed list; if none is selected (old account without gender) it is not sent.
+    if (includeGender && value(`${prefix}Gender`)) {
         fields.gender = value(`${prefix}Gender`);
     }
     return fields;
@@ -235,12 +239,49 @@ function navigate(pageId, { replace = false } = {}) {
         history[replace ? 'replaceState' : 'pushState']({}, '', path);
     }
     showPage(target);
+    markActiveNavLink(path);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     return false;
+}
+
+/** Highlights the menu link of the page that is currently shown. */
+function markActiveNavLink(path) {
+    document.querySelectorAll('#navLinks a').forEach(link => {
+        link.classList.toggle('active', link.id !== 'navLogout' && link.getAttribute('href') === path);
+    });
+}
+
+// ---------------------------------------------------------------------------
+// Date and time shown under the menu (uses the time zone of the visitor's device)
+// ---------------------------------------------------------------------------
+const DATE_FORMAT = new Intl.DateTimeFormat('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const TIME_FORMAT = new Intl.DateTimeFormat('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+function greetingFor(hour) {
+    if (hour < 6) return 'Доброй ночи';
+    if (hour < 12) return 'Доброе утро';
+    if (hour < 18) return 'Добрый день';
+    return 'Добрый вечер';
+}
+
+function updateClock() {
+    const now = new Date();
+    const date = DATE_FORMAT.format(now);
+    const name = session.user && session.user.username ? `, ${session.user.username}` : '';
+    $('currentDate').textContent = date.charAt(0).toUpperCase() + date.slice(1);
+    $('currentTime').textContent = TIME_FORMAT.format(now);
+    $('greeting').textContent = `${greetingFor(now.getHours())}${name}!`;
+}
+
+function startClock() {
+    updateClock();
+    setInterval(updateClock, 1000);
 }
 
 window.addEventListener('popstate', () => navigate(pageFromLocation(), { replace: true }));
 
 document.addEventListener('DOMContentLoaded', () => {
+    startClock();
     updateNavigation();
     navigate(pageFromLocation(), { replace: true });
 });
@@ -476,7 +517,7 @@ function renderNews(news) {
             <h3>${esc(item.title)}</h3>
             <div class="news-meta">
                 ${item.author ? `Автор: ${esc(item.author.firstName)} ${esc(item.author.lastName || '')}` : ''}
-                • ${formatDate(item.createdAt)}
+                • ${formatDateTime(item.createdAt)}
             </div>
             <div class="news-content">${escMultiline(item.content)}</div>
         </div>
@@ -591,7 +632,7 @@ function renderAdminNews(news) {
         <div class="admin-news-item">
             <div>
                 <strong>${esc(item.title)}</strong>
-                <br><small style="color:#a0aec0">${formatDate(item.createdAt)}</small>
+                <br><small style="color:#a0aec0">${formatDateTime(item.createdAt)}</small>
             </div>
             <div class="admin-news-actions">
                 <button class="btn btn-primary btn-sm" onclick="editNews(${Number(item.id)})">Изменить</button>

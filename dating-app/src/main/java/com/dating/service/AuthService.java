@@ -24,7 +24,10 @@ import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 
-/** Registration and login. */
+/**
+ * Сервис аутентификации: регистрация новых пользователей и вход в систему.
+ * В обоих случаях в ответ выдаётся JWT-токен вместе с данными пользователя.
+ */
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -36,6 +39,15 @@ public class AuthService {
     private final JwtTokenProvider tokenProvider;
     private final LoginAttemptService loginAttempts;
 
+    /**
+     * Регистрирует нового пользователя с ролью {@code ROLE_USER} и сразу выдаёт ему токен.
+     * Email приводится к нижнему регистру и обрезается по краям, пароль сохраняется только в виде хэша.
+     *
+     * @param request данные регистрации
+     * @return JWT-токен и данные созданного пользователя
+     * @throws DuplicateResourceException если имя пользователя или email уже заняты
+     *                                    (сравнение без учёта регистра)
+     */
     @Transactional
     public JwtResponse register(RegistrationRequest request) {
         String email = request.getEmail().trim().toLowerCase(Locale.ROOT);
@@ -68,7 +80,16 @@ public class AuthService {
     }
 
     /**
-     * @param clientIp address of the caller; failed attempts are counted per (ip, username)
+     * Выполняет вход по имени пользователя и паролю, увеличивает счётчик посещений
+     * и выдаёт JWT-токен. Для защиты от перебора пароля неудачные попытки считаются
+     * отдельно для каждой пары «IP-адрес + имя пользователя».
+     *
+     * @param request  имя пользователя и пароль
+     * @param clientIp адрес вызывающей стороны; неудачные попытки считаются по паре (ip, username)
+     * @return JWT-токен и данные пользователя
+     * @throws TooManyRequestsException если для этой пары уже накопилось слишком много неудачных попыток
+     * @throws AuthenticationException  если имя пользователя или пароль неверны
+     *                                  (глобальный обработчик превращает это в ответ 401)
      */
     @Transactional
     public JwtResponse login(LoginRequest request, String clientIp) {
@@ -82,12 +103,12 @@ public class AuthService {
                     new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword()));
         } catch (AuthenticationException e) {
             loginAttempts.recordFailure(attemptKey);
-            throw e; // BadCredentialsException is turned into a 401 by the global handler
+            throw e; // BadCredentialsException глобальный обработчик превращает в ответ 401
         }
         loginAttempts.recordSuccess(attemptKey);
 
         User user = userRepository.findByUsernameOrThrow(request.getUsername());
-        user.incrementVisitCount(); // persisted when the transaction commits
+        user.incrementVisitCount(); // сохраняется при коммите транзакции
 
         return JwtResponse.bearer(tokenProvider.generateToken(user.getUsername()), user);
     }

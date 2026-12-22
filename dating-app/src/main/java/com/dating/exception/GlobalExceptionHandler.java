@@ -19,10 +19,17 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 import java.util.HashMap;
 import java.util.Map;
 
+/** Глобальный обработчик исключений REST-контроллеров: преобразует ошибки в JSON-ответы с нужным HTTP-статусом. */
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    /**
+     * Обрабатывает прикладные ошибки: отвечает со статусом и сообщением исключения; ошибки 5xx дополнительно пишет в лог.
+     *
+     * @param ex прикладное исключение
+     * @return ответ с описанием ошибки
+     */
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ErrorResponse> handleApiException(ApiException ex) {
         if (ex.getStatus().is5xxServerError()) {
@@ -31,24 +38,48 @@ public class GlobalExceptionHandler {
         return error(ex.getStatus(), ex.getMessage());
     }
 
+    /**
+     * Обрабатывает неверный логин или пароль (HTTP 401).
+     *
+     * @param ex исключение аутентификации
+     * @return ответ с описанием ошибки
+     */
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<ErrorResponse> handleBadCredentials(BadCredentialsException ex) {
         return error(HttpStatus.UNAUTHORIZED, "Неверное имя пользователя или пароль");
     }
 
-    /** Thrown by @PreAuthorize; without this handler it would be reported as a 400 by the RuntimeException fallback. */
+    /**
+     * Обрабатывает отказ в доступе (HTTP 403). Исключение выбрасывается проверкой @PreAuthorize;
+     * без этого обработчика его перехватил бы запасной обработчик RuntimeException и вернул бы 400.
+     *
+     * @param ex исключение отказа в доступе
+     * @return ответ с описанием ошибки
+     */
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ErrorResponse> handleAccessDenied(AccessDeniedException ex) {
         return error(HttpStatus.FORBIDDEN, "Доступ запрещён");
     }
 
-    /** Unique / foreign key violations. The raw SQL message is logged, never sent to the client. */
+    /**
+     * Обрабатывает нарушения уникальности и внешних ключей (HTTP 409).
+     * Исходное SQL-сообщение пишется в лог и никогда не отправляется клиенту.
+     *
+     * @param ex исключение нарушения целостности данных
+     * @return ответ с описанием ошибки
+     */
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> handleDataIntegrity(DataIntegrityViolationException ex) {
         log.warn("Data integrity violation: {}", ex.getMostSpecificCause().getMessage());
         return error(HttpStatus.CONFLICT, "Операция конфликтует с существующими данными");
     }
 
+    /**
+     * Обрабатывает ошибки проверки тела запроса (HTTP 400): собирает сообщения по именам полей.
+     *
+     * @param ex исключение проверки аргумента
+     * @return ответ со списком ошибок по полям
+     */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ValidationErrorResponse> handleValidation(MethodArgumentNotValidException ex) {
         Map<String, String> errors = new HashMap<>();
@@ -58,29 +89,56 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(ValidationErrorResponse.of(errors));
     }
 
+    /**
+     * Обрабатывает отсутствие обязательного параметра запроса или части multipart (файла) (HTTP 400).
+     *
+     * @param ex исключение об отсутствующем параметре или части запроса
+     * @return ответ с описанием ошибки
+     */
     @ExceptionHandler({MissingServletRequestPartException.class, MissingServletRequestParameterException.class})
     public ResponseEntity<ErrorResponse> handleMissingInput(Exception ex) {
         return error(HttpStatus.BAD_REQUEST, "Не передан обязательный параметр или файл");
     }
 
+    /**
+     * Обрабатывает превышение допустимого размера загружаемого файла (HTTP 413).
+     *
+     * @param ex исключение превышения размера
+     * @return ответ с описанием ошибки
+     */
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<ErrorResponse> handleTooLarge(MaxUploadSizeExceededException ex) {
         return error(HttpStatus.PAYLOAD_TOO_LARGE, "Файл слишком большой (максимум 10 МБ на файл)");
     }
 
+    /**
+     * Обрабатывает обращение к несуществующему ресурсу (HTTP 404).
+     *
+     * @param ex исключение отсутствия ресурса
+     * @return ответ с описанием ошибки
+     */
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ErrorResponse> handleNoResource(NoResourceFoundException ex) {
         return error(HttpStatus.NOT_FOUND, "Не найдено");
     }
 
+    /**
+     * Обрабатывает запрос с неподдерживаемым HTTP-методом (HTTP 405).
+     *
+     * @param ex исключение неподдерживаемого метода
+     * @return ответ с описанием ошибки
+     */
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ErrorResponse> handleMethodNotSupported(HttpRequestMethodNotSupportedException ex) {
         return error(HttpStatus.METHOD_NOT_ALLOWED, "Метод не поддерживается");
     }
 
     /**
-     * Fallback kept from the original behaviour: any other unchecked exception
-     * (malformed JSON, constraint violations, ...) is reported as 400 with its message.
+     * Запасной обработчик, сохранённый от прежнего поведения: любое другое непроверяемое исключение
+     * (некорректный JSON, нарушения ограничений и т. п.) возвращается как HTTP 400 с текстом исключения.
+     *
+     * @param ex непроверяемое исключение
+     * @return ответ с описанием ошибки
      */
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<ErrorResponse> handleRuntimeException(RuntimeException ex) {
@@ -89,12 +147,25 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
 
+    /**
+     * Обрабатывает все остальные необработанные исключения (HTTP 500); подробности пишутся в лог, клиенту отдаётся общее сообщение.
+     *
+     * @param ex необработанное исключение
+     * @return ответ с описанием ошибки
+     */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGeneral(Exception ex) {
         log.error("Unhandled exception", ex);
         return error(HttpStatus.INTERNAL_SERVER_ERROR, "Внутренняя ошибка сервера");
     }
 
+    /**
+     * Формирует ответ с заданным статусом и телом {@link ErrorResponse}.
+     *
+     * @param status HTTP-статус
+     * @param message сообщение об ошибке
+     * @return готовый HTTP-ответ
+     */
     private static ResponseEntity<ErrorResponse> error(HttpStatus status, String message) {
         return ResponseEntity.status(status).body(ErrorResponse.of(status, message));
     }

@@ -13,15 +13,25 @@ import java.security.SecureRandom;
 import java.util.Date;
 import java.util.Optional;
 
+/** Создаёт и проверяет JWT-токены, подписанные ключом HMAC. */
 @Slf4j
 @Component
 public class JwtTokenProvider {
 
+    /** Минимальная длина секрета подписи в байтах. */
     private static final int MIN_SECRET_LENGTH = 32;
 
+    /** Ключ, которым подписываются и проверяются токены. */
     private final SecretKey signingKey;
+    /** Срок жизни токена в миллисекундах. */
     private final long expirationMillis;
 
+    /**
+     * Создаёт провайдер токенов.
+     *
+     * @param secret секрет подписи из настройки {@code app.jwt.secret} (JWT_SECRET); если пуст, ключ генерируется случайно
+     * @param expirationMillis срок жизни токена в миллисекундах (настройка {@code app.jwt.expiration})
+     */
     public JwtTokenProvider(@Value("${app.jwt.secret:}") String secret,
                             @Value("${app.jwt.expiration}") long expirationMillis) {
         this.signingKey = createSigningKey(secret);
@@ -29,8 +39,13 @@ public class JwtTokenProvider {
     }
 
     /**
-     * No secret is stored in the repository. If JWT_SECRET is not set, a random key is generated
-     * on every start: the app works, but everybody has to log in again after a restart.
+     * Создаёт ключ подписи из секрета.
+     * Секрет в репозитории не хранится. Если JWT_SECRET не задан, при каждом запуске генерируется случайный ключ:
+     * приложение работает, но после перезапуска всем пользователям придётся войти заново.
+     *
+     * @param secret секрет из настроек (может быть пустым)
+     * @return ключ для подписи токенов
+     * @throws IllegalStateException если секрет задан, но короче {@value #MIN_SECRET_LENGTH} байт
      */
     private static SecretKey createSigningKey(String secret) {
         if (secret == null || secret.isBlank()) {
@@ -50,6 +65,12 @@ public class JwtTokenProvider {
         return Keys.hmacShaKeyFor(bytes);
     }
 
+    /**
+     * Выдаёт подписанный токен для пользователя со сроком действия, заданным в настройках.
+     *
+     * @param username имя пользователя, которое сохраняется в токене как subject
+     * @return JWT в компактном строковом виде
+     */
     public String generateToken(String username) {
         Date now = new Date();
         return Jwts.builder()
@@ -60,7 +81,12 @@ public class JwtTokenProvider {
                 .compact();
     }
 
-    /** Returns the username stored in the token, or empty if the token is invalid or expired. */
+    /**
+     * Возвращает имя пользователя из токена или пустой результат, если токен недействителен или просрочен.
+     *
+     * @param token JWT в строковом виде
+     * @return имя пользователя (subject) или пустой {@link Optional}
+     */
     public Optional<String> getUsernameIfValid(String token) {
         try {
             String subject = Jwts.parser()

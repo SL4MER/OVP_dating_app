@@ -6,6 +6,10 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
+/**
+ * Поля профиля, которые пользователь может изменять. Поля, не переданные в запросе
+ * ({@code null}), остаются без изменений.
+ */
 @Data
 public class UserUpdateRequest {
 
@@ -19,7 +23,7 @@ public class UserUpdateRequest {
     @Max(value = 100, message = "Некорректный возраст")
     private Integer age;
 
-    @Pattern(regexp = "^(male|female)?$", message = "Некорректное значение пола")
+    @Pattern(regexp = "^(male|female)$", message = "Некорректное значение пола")
     private String gender;
 
     @Size(max = 100, message = "Название города слишком длинное (максимум 100 символов)")
