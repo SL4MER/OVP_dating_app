@@ -14,9 +14,18 @@ const API_BASE = '/api';
 // ---------------------------------------------------------------------------
 // Session (JWT + basic user info, persisted in localStorage)
 // ---------------------------------------------------------------------------
+/** Reads the saved user from localStorage; damaged or missing data means "not logged in". */
+function readStoredUser() {
+    try {
+        return JSON.parse(localStorage.getItem('user') || 'null');
+    } catch (e) {
+        return null;
+    }
+}
+
 const session = {
     token: localStorage.getItem('token'),
-    user: JSON.parse(localStorage.getItem('user') || 'null'),
+    user: readStoredUser(),
 
     get isLoggedIn() {
         return Boolean(this.token && this.user);

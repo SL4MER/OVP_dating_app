@@ -48,6 +48,9 @@ public class FileService {
     private static final Set<String> DOCUMENT_EXTENSIONS =
             Set.of("pdf", "txt", "doc", "docx", "xls", "xlsx", "odt", "ods");
     /** Безопасное расширение: только строчные латинские буквы и цифры, длиной от 1 до 10 символов. */
+    /** Максимальное число файлов, которое может хранить один пользователь (защита от забивания диска). */
+    private static final int MAX_FILES_PER_USER = 100;
+
     private static final Pattern SAFE_EXTENSION = Pattern.compile("[a-z0-9]{1,10}");
 
     private final FileRepository fileRepository;
@@ -66,13 +69,17 @@ public class FileService {
      * @param files    загружаемые файлы
      * @param username имя пользователя — владельца файлов
      * @return описания сохранённых файлов
-     * @throws BadRequestException  если файл пустой, имеет недопустимый тип или не является изображением
+     * @throws BadRequestException  если файл пустой, имеет недопустимый тип или не является изображением,
+     *                              а также если у пользователя было бы больше {@value #MAX_FILES_PER_USER} файлов
      * @throws FileStorageException если не удалось записать файл на диск
      */
     @Transactional
     public List<FileDto> uploadFiles(List<MultipartFile> files, String username) {
         User user = userRepository.findByUsernameOrThrow(username);
         files.forEach(file -> validate(file, false));
+        if (fileRepository.countByUser(user) + files.size() > MAX_FILES_PER_USER) {
+            throw new BadRequestException("Достигнут лимит файлов: не более " + MAX_FILES_PER_USER + " на пользователя");
+        }
         return files.stream()
                 .map(file -> FileDto.from(store(file, user, false)))
                 .toList();

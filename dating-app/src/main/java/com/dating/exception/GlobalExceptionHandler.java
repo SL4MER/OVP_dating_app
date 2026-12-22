@@ -3,16 +3,21 @@ package com.dating.exception;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -134,17 +139,72 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Запасной обработчик, сохранённый от прежнего поведения: любое другое непроверяемое исключение
-     * (некорректный JSON, нарушения ограничений и т. п.) возвращается как HTTP 400 с текстом исключения.
+     * Обрабатывает прочие ошибки аутентификации (кроме неверного логина или пароля): HTTP 401 с общим сообщением.
+     *
+     * @param ex ошибка аутентификации
+     * @return ответ с общим описанием ошибки
+     */
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ErrorResponse> handleAuthentication(AuthenticationException ex) {
+        log.debug("Authentication failed: {}", ex.getMessage());
+        return error(HttpStatus.UNAUTHORIZED, "Ошибка аутентификации");
+    }
+
+    /**
+     * Обрабатывает тело запроса, которое не удалось прочитать (некорректный JSON, неверный тип поля): HTTP 400.
+     *
+     * @param ex ошибка разбора тела запроса
+     * @return ответ с общим описанием ошибки
+     */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> handleUnreadableBody(HttpMessageNotReadableException ex) {
+        return error(HttpStatus.BAD_REQUEST, "Некорректное тело запроса");
+    }
+
+    /**
+     * Обрабатывает значение параметра запроса или адреса неверного типа (например, нечисловой id): HTTP 400.
+     *
+     * @param ex ошибка преобразования типа
+     * @return ответ с общим описанием ошибки
+     */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        return error(HttpStatus.BAD_REQUEST, "Некорректное значение параметра");
+    }
+
+    /**
+     * Обрабатывает запрос, который не является корректной загрузкой файла (не multipart и т. п.): HTTP 400.
+     *
+     * @param ex ошибка разбора multipart-запроса
+     * @return ответ с общим описанием ошибки
+     */
+    @ExceptionHandler(MultipartException.class)
+    public ResponseEntity<ErrorResponse> handleMultipart(MultipartException ex) {
+        return error(HttpStatus.BAD_REQUEST, "Некорректный запрос загрузки файла");
+    }
+
+    /**
+     * Обрабатывает запрос с неподдерживаемым типом содержимого: HTTP 415.
+     *
+     * @param ex ошибка типа содержимого
+     * @return ответ с общим описанием ошибки
+     */
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleUnsupportedMediaType(HttpMediaTypeNotSupportedException ex) {
+        return error(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Неподдерживаемый тип содержимого");
+    }
+
+    /**
+     * Запасной обработчик для остальных непроверяемых исключений: подробности пишутся только в лог,
+     * клиенту отдаётся общее сообщение (внутренние тексты исключений — SQL, имена классов — наружу не попадают).
      *
      * @param ex непроверяемое исключение
-     * @return ответ с описанием ошибки
+     * @return ответ с общим описанием ошибки (HTTP 500)
      */
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<ErrorResponse> handleRuntimeException(RuntimeException ex) {
-        log.warn("Request failed with {}: {}", ex.getClass().getSimpleName(), ex.getMessage());
-        log.debug("Stack trace", ex);
-        return error(HttpStatus.BAD_REQUEST, ex.getMessage());
+        log.error("Unexpected {}: {}", ex.getClass().getSimpleName(), ex.getMessage(), ex);
+        return error(HttpStatus.INTERNAL_SERVER_ERROR, "Внутренняя ошибка сервера");
     }
 
     /**

@@ -22,6 +22,14 @@ public interface FileRepository extends JpaRepository<FileEntity, Long> {
     List<FileEntity> findByUser(User user);
 
     /**
+     * Считает файлы указанного пользователя.
+     *
+     * @param user владелец файлов
+     * @return количество файлов пользователя
+     */
+    long countByUser(User user);
+
+    /**
      * Находит файл по его URL-пути (например, {@code /uploads/<uuid>.png}).
      *
      * @param filePath путь к файлу

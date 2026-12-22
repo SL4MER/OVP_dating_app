@@ -21,7 +21,7 @@ public class RegistrationRequest {
     private String email;
 
     @NotBlank(message = "Пароль обязателен")
-    @Size(min = 6, max = 100, message = "Пароль должен содержать от 6 до 100 символов")
+    @Size(min = 8, max = 72, message = "Пароль должен содержать от 8 до 72 символов")
     private String password;
 
     @Size(max = 100, message = "Имя слишком длинное (максимум 100 символов)")

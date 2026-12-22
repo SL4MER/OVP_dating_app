@@ -6,6 +6,7 @@ import com.dating.dto.RegistrationRequest;
 import com.dating.entity.Role;
 import com.dating.entity.Role.RoleName;
 import com.dating.entity.User;
+import com.dating.exception.BadRequestException;
 import com.dating.exception.DuplicateResourceException;
 import com.dating.exception.TooManyRequestsException;
 import com.dating.repository.RoleRepository;
@@ -14,12 +15,14 @@ import com.dating.security.JwtTokenProvider;
 import com.dating.security.LoginAttemptService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
@@ -31,6 +34,9 @@ import java.util.Set;
 @Service
 @RequiredArgsConstructor
 public class AuthService {
+
+    /** BCrypt учитывает только первые 72 байта пароля; более длинные пароли не принимаются. */
+    private static final int MAX_PASSWORD_BYTES = 72;
 
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
@@ -47,9 +53,13 @@ public class AuthService {
      * @return JWT-токен и данные созданного пользователя
      * @throws DuplicateResourceException если имя пользователя или email уже заняты
      *                                    (сравнение без учёта регистра)
+     * @throws BadRequestException        если пароль длиннее 72 байт (кириллица занимает 2 байта на символ)
      */
     @Transactional
     public JwtResponse register(RegistrationRequest request) {
+        if (isTooLongForBcrypt(request.getPassword())) {
+            throw new BadRequestException("Пароль слишком длинный: максимум 72 байта (кириллица — 2 байта на символ)");
+        }
         String email = request.getEmail().trim().toLowerCase(Locale.ROOT);
 
         if (userRepository.existsByUsernameIgnoreCase(request.getUsername())) {
@@ -97,6 +107,11 @@ public class AuthService {
         if (loginAttempts.isBlocked(attemptKey)) {
             throw new TooManyRequestsException("Слишком много неудачных попыток входа. Повторите позже");
         }
+        if (isTooLongForBcrypt(request.getPassword())) {
+            // Такой пароль не мог быть сохранён при регистрации, поэтому он заведомо неверный.
+            loginAttempts.recordFailure(attemptKey);
+            throw new BadCredentialsException("Неверный пароль");
+        }
 
         try {
             authenticationManager.authenticate(
@@ -111,5 +126,15 @@ public class AuthService {
         user.incrementVisitCount(); // сохраняется при коммите транзакции
 
         return JwtResponse.bearer(tokenProvider.generateToken(user.getUsername()), user);
+    }
+
+    /**
+     * Проверяет, что пароль не помещается в лимит BCrypt (72 байта в кодировке UTF-8).
+     *
+     * @param password пароль в открытом виде
+     * @return {@code true}, если пароль слишком длинный
+     */
+    private static boolean isTooLongForBcrypt(String password) {
+        return password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES;
     }
 }

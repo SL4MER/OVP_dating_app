@@ -18,6 +18,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -41,6 +42,21 @@ public class SecurityConfig {
     };
 
     /** Источники (origin), которым разрешены кросс-доменные запросы. */
+    /**
+     * Политика Content-Security-Policy: ресурсы только с собственного сайта (плюс шрифты Google Fonts);
+     * inline-скрипты разрешены, потому что обработчики onclick/onsubmit заданы прямо в index.html.
+     * Запрещены встраивание сайта во фреймы, смена базового адреса и отправка форм на чужие адреса.
+     */
+    private static final String CONTENT_SECURITY_POLICY = "default-src 'self'; "
+            + "script-src 'self' 'unsafe-inline'; "
+            + "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+            + "font-src 'self' https://fonts.gstatic.com; "
+            + "img-src 'self' data:; "
+            + "connect-src 'self'; "
+            + "base-uri 'none'; "
+            + "form-action 'self'; "
+            + "frame-ancestors 'none'";
+
     private static final List<String> ALLOWED_ORIGINS =
             List.of("http://localhost:3000", "http://localhost:8080");
     /** HTTP-методы, разрешённые для кросс-доменных запросов. */
@@ -64,6 +80,9 @@ public class SecurityConfig {
         http
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .csrf(AbstractHttpConfigurer::disable)
+            .headers(headers -> headers
+                .contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY))
+                .referrerPolicy(referrer -> referrer.policy(ReferrerPolicy.SAME_ORIGIN)))
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
